@@ -49,7 +49,11 @@ export function updateObjective(){
   $('nextGoal').textContent=next?('目标：'+next.text):'目标完成，营地运转起来了';
 }
 export var chipEls=[];
-colonists.forEach(function(c){
+/* colonists spawn in startGame() after module init, so chips must be
+   built then, not at import time (that left the chip column empty) */
+export function initChips(){
+ if(chipEls.length)return;
+ colonists.forEach(function(c){
   var b=document.createElement('button');
   b.className='chip plate';
   b.innerHTML='<span class="face" style="background:#'+c.coat.toString(16).padStart(6,'0')+'"></span>'+
@@ -61,7 +65,8 @@ colonists.forEach(function(c){
   });
   $('chips').appendChild(b);
   chipEls.push({el:b,st:b.querySelector('.st'),c:c});
-});
+ });
+}
 export function updateChips(){
   chipEls.forEach(function(ch){
     if(ch.st.textContent!==ch.c.status)ch.st.textContent=ch.c.status;

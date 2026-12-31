@@ -210,13 +210,40 @@ el.addEventListener('wheel',function(e){
   state.follow=null;
   zoomAt(e.clientX,e.clientY,e.deltaY>0?1.09:0.92);
 },{passive:false});
-window.addEventListener('resize',function(){
-  camera.aspect=innerWidth/innerHeight;
+function onResize(){
+  camera.aspect=innerWidth/Math.max(1,innerHeight);
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
   setPointScale();
   applyCam();
+}
+window.addEventListener('resize',onResize);
+/* rotation fires orientationchange before the new size settles on some
+   WebViews; re-apply after a beat so aspect/renderer match landscape */
+window.addEventListener('orientationchange',function(){
+  onResize();setTimeout(onResize,120);setTimeout(onResize,400);
 });
+if(window.screen&&screen.orientation&&screen.orientation.addEventListener)
+  screen.orientation.addEventListener('change',function(){setTimeout(onResize,60);});
+/* landscape-first: on touch devices try fullscreen + orientation lock
+   from the start tap (user gesture). Space/WebView usually refuses —
+   fail silently, the rotate hint covers portrait instead. */
+function tryLandscapeLock(){
+  try{
+    if(!window.matchMedia('(pointer:coarse)').matches&&innerWidth>=1024)return;
+    var el=document.documentElement;
+    var lock=function(){
+      try{
+        if(screen.orientation&&screen.orientation.lock)
+          screen.orientation.lock('landscape').catch(function(){});
+      }catch(e){}
+    };
+    if(el.requestFullscreen){
+      var p=el.requestFullscreen();
+      if(p&&p.then)p.then(lock).catch(lock);else lock();
+    }else lock();
+  }catch(e){}
+}
 export var prevSpeed=1;
 window.addEventListener('keydown',function(e){
   if(!state.started){
@@ -252,6 +279,7 @@ window.addEventListener('keydown',function(e){
 });
 
 $('startBtn').addEventListener('click',function(){
+  tryLandscapeLock();
   audio();sfx('select');state.started=true;
   $('start').style.display='none';
   setTool('mark');

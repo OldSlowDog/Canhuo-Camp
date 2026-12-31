@@ -14,7 +14,7 @@ import { checkFuelJobs, fuelDays, fuelJobFor, setFuelTarget, updateAmbient, upda
 import { cancelDemolish, queueClear, queueDemolish, queueHarvest } from '../systems/JobSystem.js';
 import { updateColonist } from '../systems/NeedSystem.js';
 import { build, makeGhost, removeGhost, setTool } from '../ui/BuildMenu.js';
-import { $, toast, updateChips, updateObjective, updateResources } from '../ui/HUD.js';
+import { $, initChips, toast, updateChips, updateObjective, updateResources } from '../ui/HUD.js';
 import { refreshInfo, select } from '../ui/SelectionPanel.js';
 import { wallMaskAt } from '../world/Building.js';
 import { key, tileToWorld, worldToTile } from '../world/Grid.js';
@@ -328,6 +328,7 @@ export function startGame(){
   initTerrain();
   initWorldObjects();
   initColonists();
+  initChips();
   installDebugHooks();
   updateResources();updateObjective();applyDaylight();updateChips();
   requestAnimationFrame(frame);

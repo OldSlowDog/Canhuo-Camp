@@ -1,5 +1,9 @@
 export var camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.1,220);
-export const cam={target:new THREE.Vector3(0.5,0,1),dist:(innerWidth<640?32:29),pitch:0.92,yaw:0,yawTarget:0};
+/* landscape-first: wide aspect sees more horizontally, so start closer
+   and keep the campfire centered instead of a narrow distant strip */
+var _aspect=innerWidth/Math.max(1,innerHeight);
+export const cam={target:new THREE.Vector3(0.5,0,1),
+  dist:(_aspect>=1.8?24:_aspect>1.2?26:32),pitch:0.92,yaw:0,yawTarget:0};
 /* yaw-only orbit around the view center (pitch fixed). yaw=0 is the
    original view: camera south of center looking north (-z). All
    picking/pan/sound projection goes through the camera, so every
