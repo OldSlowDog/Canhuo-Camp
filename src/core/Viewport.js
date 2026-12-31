@@ -33,6 +33,9 @@ export function applyViewport(){
     /* layout classes keyed on LOGICAL size: orientation media queries
        see the physical viewport and would miss the rotated layout */
     b.classList.toggle('landscape',view.w>view.h&&view.h<=600);
+    /* compact HUD: short landscape screens (Muse container ~730x412
+       logical, phones 915x412). World first, HUD is a thin frame. */
+    b.classList.toggle('compact',view.w>view.h&&view.h<=600&&view.w<=1100);
     b.classList.toggle('narrow',view.w<=640);
     var s=b.style;
     s.setProperty('--lw',view.w+'px');

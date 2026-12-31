@@ -60,8 +60,8 @@ export function setTool(tool){
   $('toolBuild').classList.toggle('on',tool==='build');
   if(tool!=='build'){state.buildType=null;state.ghostTile=null;resetBuildDir();removeGhost();}
   renderTray();
-  if(tool==='mark')toast('点选树木、岩石或浆果丛进行标记');
-  if(tool==='build')toast('选一种建筑，点地面定位置，再点放置蓝图');
+  if(tool==='mark')toast('点树木 / 岩石 / 浆果丛标记');
+  if(tool==='build')toast('选建筑 → 点地面 → 放置蓝图');
 }
 export var traySig='';
 export function renderTray(){
@@ -74,7 +74,7 @@ export function renderTray(){
   if(state.tool==='mark'){
     tray.className='plate show';
     tray.innerHTML='<button class="build-btn" id="markNear" style="min-width:200px">'+
-      '<b>标记营地周围资源</b><span>自动标记最近的 6 处</span></button>';
+      '<b>标记周围资源</b><span>最近 6 处</span></button>';
     $('markNear').addEventListener('click',function(){
       audio();
       var cands=world.objects.filter(function(o){return YIELD[o.type]&&!o.marked&&!o.clearing;})
@@ -91,8 +91,8 @@ export function renderTray(){
   if(state.tool!=='build'){tray.className='plate';tray.innerHTML='';traySig='';return;}
   tray.className='plate show';
   var html='<div class="build-legend">'+
-    '<span><i style="background:#ffd94d"></i>黄色 = 预览（未放置）</span>'+
-    '<span><i style="background:#2e9fd8"></i>蓝色 = 已放置蓝图</span></div>';
+    '<span><i style="background:#ffd94d"></i>黄 = 预览</span>'+
+    '<span><i style="background:#2e9fd8"></i>蓝 = 蓝图</span></div>';
   BUILDABLE.forEach(function(t){
     html+='<button class="build-btn'+(state.buildType===t?' on':'')+
       (canAfford(COSTS[t])?'':' cant')+'" data-build="'+t+'"><b>'+NAMES[t]+'</b><span>'+
@@ -115,7 +115,7 @@ export function renderTray(){
       state.buildType=t;
       state.ghostTile=findFreeTileNear(worldToTile(cam.target.x,cam.target.z));
       makeGhost();renderTray();
-      toast('点地面选位置（拖动只移视角），再点「放置蓝图」');
+      toast('点地面选位置，再点「放置蓝图」');
     });
   });
   var cancelPlace=$('cancelPlace');

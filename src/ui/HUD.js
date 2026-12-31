@@ -46,8 +46,14 @@ export function updateObjective(){
   }).join('');
   var next=null;
   objectives.forEach(function(o,i){if(!next&&!states[i])next=o;});
-  $('nextGoal').textContent=next?('目标：'+next.text):'目标完成，营地运转起来了';
+  $('nextGoal').textContent=next?('目标：'+next.text+' ▾'):'目标完成，营地运转起来了';
 }
+/* compact HUD: objective list stays folded; the current-goal chip
+   toggles the full checklist */
+$('nextGoal').addEventListener('click',function(){
+  audio();sfx('tap');
+  $('objective').classList.toggle('open');
+});
 export var chipEls=[];
 /* colonists spawn in startGame() after module init, so chips must be
    built then, not at import time (that left the chip column empty) */

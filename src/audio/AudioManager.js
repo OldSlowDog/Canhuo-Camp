@@ -24,10 +24,10 @@ export const audioState={activeVoices:0};
 export var lastSfxAt={},lastWorkAt=-9,audioParamT=0;
 export var nextBirdAt=0,nextCricketAt=0,nextCrackleAt=0,fireAudioLevel=0,fireAudioPan=0;
 export var fireAudioMix=null,fireAudioPos=null;
-/* smoothed zoom for the mix: 0 = fully out (camDist 42), 1 = fully in (13) */
+/* smoothed zoom for the mix: 0 = fully out (camDist 54), 1 = fully in (13) */
 export var mixZoom=0,voiceGroups=[],currentGroup=null;
 export function zoomTOf(){return Math.max(0,Math.min(1,
-  Math.log(42/cam.dist)/Math.log(42/13)));}
+  Math.log(54/cam.dist)/Math.log(54/13)));}
 mixZoom=zoomTOf();
 export function lerp(a,b,t){return a+(b-a)*t;}
 export function voiceCaps(){return{

@@ -291,3 +291,83 @@
   body.landscape #start h1{font-size:22px}
   body.landscape #start p{font-size:12.5px;line-height:1.6;margin:5px 0 2px}
   body.landscape #startBtn{min-height:46px;margin-top:10px;font-size:16px}
+  /* ---- compact HUD (short landscape: Muse container ~730x412
+     logical, phones 915x412) ----
+     The world is the picture; HUD is a thin translucent frame.
+     Low-frequency blocks fold away: objective list behind the
+     current-goal chip, colonist status behind selection, tool
+     descriptions dropped. Touch targets stay >=40px logical. */
+  body.compact{--plate:rgba(24,20,16,.58);--plate2:rgba(30,24,18,.88)}
+  body.compact .plate{backdrop-filter:blur(4px);border-radius:9px}
+  body.compact #vignette{background:radial-gradient(ellipse 122% 96% at 50% 42%,transparent 66%,rgba(8,7,14,.22) 100%)}
+  body.compact #topbar{top:calc(var(--sa-t) + 5px);gap:5px}
+  body.compact #resources{gap:9px;padding:4px 10px;font-size:13px}
+  body.compact .res{gap:4px}
+  body.compact .res .dot{width:9px;height:9px}
+  body.compact .res small{display:none}
+  body.compact #clockbox{gap:5px;padding:3px 5px 3px 10px}
+  body.compact #clock{font-size:13px}
+  body.compact #clock small{display:none}
+  body.compact .speeds{gap:3px}
+  body.compact .speeds button{min-width:40px;height:40px;padding:0 4px;font-size:12px}
+  body.compact .mute-btn{width:40px;height:40px}
+  body.compact #chips{top:calc(var(--sa-t) + 56px);gap:4px}
+  body.compact .chip{min-height:40px;padding:5px 10px 5px 6px;gap:6px}
+  body.compact .chip .face{width:20px;height:20px}
+  body.compact .chip .nm{font-size:12px}
+  body.compact .chip .st{display:none}
+  body.compact #nextGoal{display:block;top:calc(var(--sa-t) + 56px);
+    right:calc(var(--sa-r) + 8px);padding:6px 10px;font-size:11.5px;
+    max-width:210px;text-align:left;min-height:40px;line-height:28px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.compact #objective{display:none;top:calc(var(--sa-t) + 102px);
+    right:calc(var(--sa-r) + 8px);width:172px;max-width:172px;
+    padding:7px 10px;font-size:11.5px;line-height:1.6;z-index:24}
+  body.compact #objective.open{display:block}
+  body.compact #toast{top:calc(var(--sa-t) + 56px);padding:5px 12px;
+    font-size:11.5px;max-width:calc(var(--lw)*0.46);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  body.compact #toolbar{gap:5px;
+    bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 5px)}
+  body.compact #tools{padding:3px;gap:3px}
+  body.compact .tool{min-width:80px;height:44px;font-size:13.5px}
+  body.compact .tool small{display:none}
+  body.compact #tray{padding:5px;gap:5px;
+    max-width:min(620px,calc(var(--lw) - 176px))}
+  body.compact .build-btn{min-width:76px;min-height:44px;padding:4px 9px;
+    display:flex;align-items:center;gap:6px}
+  body.compact .build-btn b{display:inline;font-size:13.5px;white-space:nowrap}
+  body.compact .build-btn span{font-size:10.5px;white-space:nowrap}
+  body.compact #placeBtn span,body.compact #cancelPlace span{display:none}
+  body.compact #markNear{min-width:176px!important;justify-content:center}
+  body.compact .build-legend{flex-direction:column;gap:1px;font-size:10px;
+    line-height:1.5;padding:0 2px}
+  body.compact .build-legend i{width:9px;height:9px;margin-right:4px}
+  body.compact #info{top:calc(var(--sa-t) + 56px);
+    width:min(252px,calc(var(--lw)*0.36));max-height:calc(var(--lh) - 118px);
+    padding:9px 11px}
+  body.compact #info h2{font-size:15px}
+  body.compact #info .desc{font-size:11.5px;line-height:1.45;margin:2px 0 5px}
+  body.compact .need{margin:3px 0;font-size:11.5px}
+  body.compact #info .act{margin-top:7px;gap:6px}
+  body.compact #info .act button{min-height:40px;font-size:13px}
+  body.compact .fuelctl{margin:6px 0 2px;padding:7px 8px}
+  body.compact #camCtl{padding:2px;gap:2px;
+    bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 5px)}
+  body.compact #camCtl button{width:40px;height:40px;font-size:17px}
+  body.compact #debugBtn{min-width:50px;min-height:40px;padding:4px 8px;
+    font-size:12px;
+    bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 5px)}
+  body.compact #debugPanel{width:min(284px,calc(var(--lw)*0.42));
+    max-height:calc(var(--lh) - 118px);
+    bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 50px)}
+  body.compact #start{padding:10px;
+    padding-bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 12px);
+    background:linear-gradient(to top,rgba(12,9,6,.62),rgba(12,9,6,0) 48%)}
+  body.compact #start .card{width:min(580px,calc(var(--lw)*0.94));
+    padding:12px 16px 12px}
+  body.compact #start h1{font-size:20px}
+  body.compact #start p{font-size:12px;line-height:1.55;margin:4px 0 2px}
+  body.compact #startBtn{min-height:46px;margin-top:8px;font-size:15px}
+  body.compact .float{font-size:13px}
+  body.compact #start p:nth-of-type(2){display:none}

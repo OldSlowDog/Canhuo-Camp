@@ -1,11 +1,12 @@
 import { view } from '../core/Viewport.js';
 
 export var camera=new THREE.PerspectiveCamera(42,view.w/Math.max(1,view.h),0.1,220);
-/* landscape-first: wide aspect sees more horizontally, so start closer
-   and keep the campfire centered instead of a narrow distant strip */
+/* landscape-first, world-first: start pulled back so the whole camp
+   plus nearby resources are visible even in the short Muse container
+   (~730x412 logical); campfire stays centered. Players pinch in. */
 var _aspect=view.w/Math.max(1,view.h);
 export const cam={target:new THREE.Vector3(0.5,0,1),
-  dist:(_aspect>=1.8?24:_aspect>1.2?26:32),pitch:0.92,yaw:0,yawTarget:0};
+  dist:(_aspect>=1.6?31:_aspect>1.2?33:36),pitch:0.92,yaw:0,yawTarget:0};
 /* yaw-only orbit around the view center (pitch fixed). yaw=0 is the
    original view: camera south of center looking north (-z). All
    picking/pan/sound projection goes through the camera, so every

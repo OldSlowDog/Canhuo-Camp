@@ -79,7 +79,7 @@ export function groundAt(px,py){
 }
 export function zoomAt(px,py,factor){
   var g0=groundAt(px,py);
-  cam.dist=Math.max(13,Math.min(42,cam.dist*factor));
+  cam.dist=Math.max(13,Math.min(54,cam.dist*factor));
   applyCam();
   var g1=groundAt(px,py);
   if(g0&&g1){
@@ -162,7 +162,7 @@ el.addEventListener('pointermove',function(e){
     }
     if(pinchDist>0&&d>0){
       var factor=1+(pinchDist/d-1)*0.75;
-      cam.dist=Math.max(13,Math.min(42,cam.dist*factor));
+      cam.dist=Math.max(13,Math.min(54,cam.dist*factor));
     }
     applyCam();
     if(gOld){
@@ -192,7 +192,9 @@ el.addEventListener('pointermove',function(e){
 });
 export function endPointer(e){
   if(rotateDrag&&e.pointerId===rotateDrag.id){rotateDrag=null;return;}
-  var wasTap=downInfo&&!downInfo.moved&&performance.now()-downInfo.t<600;
+  /* 900ms: slow phones / busy frames can delay pointerup delivery;
+     drag is already excluded by the moved flag */
+  var wasTap=downInfo&&!downInfo.moved&&performance.now()-downInfo.t<900;
   delete pointers[e.pointerId];
   var ids=Object.keys(pointers);
   if(ids.length===1){
