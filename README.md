@@ -7,16 +7,31 @@
 
 ## 运行
 
-直接用浏览器打开 `index.html` 即可（单文件，Three.js 已内联）。
+直接用浏览器打开 `index.html` 即可（单文件构建产物，Three.js 已内联）。
 手机上拖动平移、双指缩放、双指扭转旋转视角、点选查看。
 
 ## 核心玩法线
 
 标记资源 → 殖民者自主采集 → 资源入账 → 放蓝图 → 施工建成 → 吃饭睡觉过夜
 
-设计原则见 [docs/design.md](docs/design.md)。
+设计原则见 [docs/design.md](docs/design.md)，工程结构见
+[docs/architecture.md](docs/architecture.md)。
 
-## 开发方式
+## 开发
 
-游戏在 Muse 的 Space（`3dzhi-min-di-demo`）里迭代，本仓库同步每个可玩版本的源码快照，
-用 Git 历史记录每一次改动，可回滚、可对比。
+源码是真 ES modules 工程（`src/`，按 core/content/entities/systems/
+world/rendering/audio/ui/input/debug 分层），构建回单文件：
+
+```sh
+npm run build   # tools/build.mjs：esbuild 打包 + 内联样式/vendor → index.html
+npm run check   # 源文件语法检查
+```
+
+- 新增建筑/资源：`src/content/definitions.js` 加定义 +
+  `src/rendering/EntityRenderer.js` 注册模型工厂。
+- 新增音效：`src/content/sfx.js` 加定义 +
+  `src/audio/AudioManager.js` 加合成配方。
+- `index.html` 是构建产物，不要手改；改完源码重新构建再提交。
+
+游戏在 Muse 的 Space（`3dzhi-min-di-demo`）里试玩，Space 同步本仓库
+`index.html` 构建产物；Git 历史记录每一次改动，可回滚、可对比。

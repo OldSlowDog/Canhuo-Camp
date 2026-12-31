@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>3D殖民地 Demo</title>
+<style>
+/*__STYLES__*/
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="vignette"></div>
+<div id="topbar">
+  <div id="resources" class="plate">
+    <span class="res"><span class="dot" style="background:#a9743f"></span><span id="rWood">30</span><small>木材</small></span>
+    <span class="res"><span class="dot" style="background:#9aa3a8"></span><span id="rStone">10</span><small>石材</small></span>
+    <span class="res"><span class="dot" style="background:#c2504a"></span><span id="rFood">18</span><small>食物</small></span>
+  </div>
+  <div id="clockbox" class="plate">
+    <div id="clock">第1天 16:00 <small>下午</small></div>
+    <div class="speeds">
+      <button id="sp0" aria-label="暂停">❚❚</button>
+      <button id="sp1" class="on" aria-label="正常速度">▶</button>
+      <button id="sp3" aria-label="三倍速">▶▶</button>
+    </div>
+    <button id="muteBtn" class="mute-btn" aria-label="关闭音效" aria-pressed="false" title="音效开">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"></path>
+        <path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+        <path class="waves" d="M18.2 6a8.5 8.5 0 0 1 0 12"></path>
+        <path class="slash" d="M4 4l16 16"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+<div id="chips"></div>
+<div id="objective" class="plate"><h3>营地目标</h3><div id="objList"></div></div>
+<div id="nextGoal" class="plate"></div>
+<div id="info" class="plate">
+  <button id="infoClose" aria-label="关闭">✕</button>
+  <div id="infoBody"></div>
+</div>
+<div id="toast" class="plate"></div>
+<button id="debugBtn" class="plate" aria-label="打开调试选项" aria-expanded="false">调试<span class="dbg-count" id="dbgCount">0</span></button>
+<div id="camCtl" class="plate" role="group" aria-label="视角旋转">
+  <button id="rotL" aria-label="逆时针旋转视角 45 度" title="旋转视角（Q）">⟲</button>
+  <button id="compass" aria-label="重置为正北视角" title="重置正北"><span id="needle"><i>▲</i><b>N</b></span></button>
+  <button id="rotR" aria-label="顺时针旋转视角 45 度" title="旋转视角（E）">⟳</button>
+</div>
+<div id="debugPanel" class="plate" role="dialog" aria-label="调试选项">
+  <div class="dbg-head"><h2>调试选项</h2><small>仅可视化 · 不改玩法</small>
+    <button id="dbgClose" aria-label="关闭调试面板">✕</button></div>
+  <button class="dbg-row" data-dbg="sound" aria-pressed="false">
+    <span class="dbg-txt"><b>声音来源</b><span>发声点标记（大小=增益 · 颜色=优先级）+ 实时混音读数与最近声音日志</span></span>
+    <span class="dbg-sw"></span></button>
+  <button class="dbg-row" data-dbg="collider" aria-pressed="false">
+    <span class="dbg-txt"><b>碰撞体</b><span>树/石/建筑/蓝图/殖民者的实际占格与线框</span></span>
+    <span class="dbg-sw"></span></button>
+  <button class="dbg-row" data-dbg="grid" aria-pressed="false">
+    <span class="dbg-txt"><b>网格与寻路</b><span>地面网格、可走/阻挡染色、悬停格坐标、每人路径与目标点</span></span>
+    <span class="dbg-sw"></span></button>
+  <button class="dbg-row" data-dbg="ai" aria-pressed="false">
+    <span class="dbg-txt"><b>AI 状态</b><span>每人头顶状态/任务/需求数值 + 任务队列摘要</span></span>
+    <span class="dbg-sw"></span></button>
+  <button class="dbg-row" data-dbg="light" aria-pressed="false">
+    <span class="dbg-txt"><b>光照范围</b><span>篝火当前衰减后的光照半径 + 剩余燃料</span></span>
+    <span class="dbg-sw"></span></button>
+  <button class="dbg-row" data-dbg="perf" aria-pressed="false">
+    <span class="dbg-txt"><b>性能</b><span>FPS、帧耗时、绘制调用、三角形、粒子与声部数、镜头参数</span></span>
+    <span class="dbg-sw"></span></button>
+  <button id="dbgAllOff">全部关闭</button>
+  <div class="dbg-legend">
+    <div>声音优先级 <span class="p0">■P0 操作/警告</span> <span class="p1">■P1 建成/放置</span>
+      <span class="p2">■P2 干活</span> <span class="p3">■P3 采集/生活</span> <span class="p4">■P4 环境细节</span></div>
+    <div><span class="sw" style="background:rgba(217,106,78,.8)"></span>阻挡格
+      <span class="sw" style="background:rgba(143,191,106,.8)"></span>可走格
+      <span class="sw" style="background:rgba(46,159,216,.95)"></span>蓝图/水面
+      <span class="sw" style="background:#ffd24d"></span>路径/目标</div>
+    <div>快捷键 ` 开关面板 · 开关选择会记住</div>
+  </div>
+</div>
+<div id="dbgReadouts">
+  <div id="dbgPerf" class="dbg-read plate"></div>
+  <div id="dbgAudio" class="dbg-read plate"></div>
+  <div id="dbgAI" class="dbg-read plate"></div>
+  <div id="dbgGrid" class="dbg-read plate"></div>
+</div>
+<div id="dbgFocus"><div class="cross"></div></div>
+<div id="dbgFocusLab" class="plate"></div>
+<div id="toolbar">
+  <div id="tray" class="plate"></div>
+  <div id="tools" class="plate">
+    <button class="tool on" id="toolSelect">选择<small>点选查看</small></button>
+    <button class="tool" id="toolMark">标记采集<small>砍树 · 采石 · 摘果</small></button>
+    <button class="tool" id="toolBuild">建造<small>墙·床·篝火</small></button>
+  </div>
+</div>
+<div id="start">
+  <div class="card plate">
+    <h1>残火营地 <span>3D</span></h1>
+    <p>三名殖民者在黄昏的林地里扎了营。你不用操控任何人——<b>标记资源、规划建造</b>，他们会自己派工干活。</p>
+    <p><b>拖动</b>平移视角 · <b>双指</b>缩放/扭转旋转 · <b>⟲ ⟳</b> 转视角看墙后 · <b>点选</b>任何物体都能查看、标记采集、清除或拆除。天黑前，给他们一张床。</p>
+    <button id="startBtn">开始殖民</button>
+  </div>
+</div>
+<div id="err"></div>
+<script>
+/*__VENDOR__*/
+</script>
+<script>
+/*__GAME__*/
+</script>
+</body>
+</html>
