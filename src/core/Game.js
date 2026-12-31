@@ -4,6 +4,7 @@ import { RES, blocked, colonists, dying, fires, state, water, world } from './Wo
 import { DBG, dbgFrame, dbgJobDesc, dbgPanelOpen, dbgPerf, dbgSet, soundLog } from '../debug/DebugOverlay.js';
 import { initColonists } from '../entities/Colonist.js';
 import { initWorldObjects } from '../entities/EntityManager.js';
+import { toLogical, toPhysical, view } from './Viewport.js';
 import { groundAt, handleTap, setSpeed } from '../input/InputController.js';
 import { applyCam, cam, camera, resetNorth, rotateCamBy } from '../rendering/CameraController.js';
 import { updateFloats } from '../rendering/Effects.js';
@@ -48,6 +49,11 @@ window.__campDebug={
   rotateBy:function(deg){rotateCamBy(deg*Math.PI/180);},
   resetNorth:function(){resetNorth();},
   tapAt:function(px,py){handleTap(px,py);},
+  viewport:function(){return{rotated:view.rotated,vw:view.vw,vh:view.vh,
+    w:view.w,h:view.h,aspect:camera.aspect,
+    canvasW:renderer.domElement.width,canvasH:renderer.domElement.height};},
+  toLogical:function(px,py){return toLogical(px,py);},
+  toPhysical:function(x,y){return toPhysical(x,y);},
   groundAt:function(px,py){
     var g=groundAt(px,py);
     return g?{x:g.x,z:g.z,tile:worldToTile(g.x,g.z)}:null;

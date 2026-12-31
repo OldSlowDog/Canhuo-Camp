@@ -10,7 +10,7 @@ import { canAfford, costText } from '../systems/ResourceSystem.js';
 import { $, toast } from './HUD.js';
 import { clearSelection } from './SelectionPanel.js';
 import { buildWallChildren, clearWallChildren, makeWall, wallMaskAt } from '../world/Building.js';
-import { tileToWorld, worldToTile } from '../world/Grid.js';
+import { key, tileToWorld, worldToTile } from '../world/Grid.js';
 
 export const build={ghost:null,anchor:null,dir:null,arrow:null};
 /* continuous-build direction: inferred from the last two blueprints

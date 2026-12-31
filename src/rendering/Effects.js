@@ -1,3 +1,4 @@
+import { view } from '../core/Viewport.js';
 import { WIND, rnd } from '../core/World.js';
 import { camera } from './CameraController.js';
 import { renderer, scene } from './SceneManager.js';
@@ -276,7 +277,7 @@ export var floats=[];
 export function floatText(x,y,z,text,color){
   var el=document.createElement('div');
   el.className='float';el.textContent=text;el.style.color=color||'#f3ead9';
-  document.body.appendChild(el);
+  (document.getElementById('app')||document.body).appendChild(el);
   floats.push({el:el,x:x,y:y,z:z,t:0});
 }
 export var projV=new THREE.Vector3();
@@ -285,8 +286,8 @@ export function updateFloats(dt){
     var f=floats[i];f.t+=dt;f.y+=dt*0.55;
     if(f.t>1.6){f.el.remove();floats.splice(i,1);continue;}
     projV.set(f.x,f.y,f.z).project(camera);
-    f.el.style.left=((projV.x*0.5+0.5)*innerWidth)+'px';
-    f.el.style.top=((-projV.y*0.5+0.5)*innerHeight)+'px';
+    f.el.style.left=((projV.x*0.5+0.5)*view.w)+'px';
+    f.el.style.top=((-projV.y*0.5+0.5)*view.h)+'px';
     f.el.style.opacity=String(1-f.t/1.6);
   }
 }

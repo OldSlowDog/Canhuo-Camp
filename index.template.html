@@ -10,6 +10,7 @@
 </style>
 </head>
 <body>
+<div id="app">
 <div id="scene"></div>
 <div id="vignette"></div>
 <div id="topbar">
@@ -102,24 +103,12 @@
     <h1>残火营地 <span>3D</span></h1>
     <p>三名殖民者在黄昏的林地里扎了营。你不用操控任何人——<b>标记资源、规划建造</b>，他们会自己派工干活。</p>
     <p><b>拖动</b>平移视角 · <b>双指</b>缩放/扭转旋转 · <b>⟲ ⟳</b> 转视角看墙后 · <b>点选</b>任何物体都能查看、标记采集、清除或拆除。天黑前，给他们一张床。</p>
+    <p class="rot-note">画面已为你转成横屏——把手机向左横过来拿（充电口在右），营地就是正的。</p>
     <button id="startBtn">开始殖民</button>
   </div>
 </div>
-<div id="rotateHint" role="alert">
-  <div class="rot-card">
-    <svg class="rot-phone" width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">
-      <rect x="24" y="8" width="24" height="48" rx="5" stroke="#e8a33d" stroke-width="3"/>
-      <circle cx="36" cy="49" r="2.4" fill="#e8a33d"/>
-      <path d="M14 22a26 26 0 0 1 12-12" stroke="#ffb84d" stroke-width="3" stroke-linecap="round"/>
-      <path d="M26 4v7h-7" stroke="#ffb84d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M58 50a26 26 0 0 1-12 12" stroke="#ffb84d" stroke-width="3" stroke-linecap="round"/>
-      <path d="M46 68v-7h7" stroke="#ffb84d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <h2>请旋转到横屏</h2>
-    <p>残火营地是横屏游戏，横过来营地才看得全。</p>
-  </div>
-</div>
 <div id="err"></div>
+</div>
 <script>
 /*__VENDOR__*/
 </script>

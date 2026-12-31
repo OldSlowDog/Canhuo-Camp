@@ -1,5 +1,6 @@
 import { audio, sfx } from '../audio/AudioManager.js';
 import { MARKVERB, YIELD } from '../content/definitions.js';
+import { applyViewport, toLogical, view } from '../core/Viewport.js';
 import { H, W, colonists, pickMeshes, state, water, world } from '../core/World.js';
 import { applyCam, cam, camRight, camUpGround, camera, resetNorth, rotateCamBy } from '../rendering/CameraController.js';
 import { setPointScale } from '../rendering/Effects.js';
@@ -32,7 +33,7 @@ export var pointers={},panStart=null,pinchDist=0,pinchMid=null,pinchAngle=0,
 export var raycaster=new THREE.Raycaster();
 export var groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 export function pickAt(px,py){
-  raycaster.setFromCamera(new THREE.Vector2((px/innerWidth)*2-1,-(py/innerHeight)*2+1),camera);
+  raycaster.setFromCamera(new THREE.Vector2((px/view.w)*2-1,-(py/view.h)*2+1),camera);
   var hits=raycaster.intersectObjects(pickMeshes,false);
   if(hits.length){
     var ref=hits[0].object.userData.ref;
@@ -43,7 +44,7 @@ export function pickAt(px,py){
   function consider(ref,x,y,z){
     v.set(x,y,z).project(camera);
     if(v.z>1)return;
-    var sx=(v.x*0.5+0.5)*innerWidth,sy=(-v.y*0.5+0.5)*innerHeight;
+    var sx=(v.x*0.5+0.5)*view.w,sy=(-v.y*0.5+0.5)*view.h;
     var d=Math.hypot(sx-px,sy-py);
     if(d<bestD){bestD=d;best=ref;}
   }
@@ -72,7 +73,7 @@ export function pickAt(px,py){
   return null;
 }
 export function groundAt(px,py){
-  raycaster.setFromCamera(new THREE.Vector2((px/innerWidth)*2-1,-(py/innerHeight)*2+1),camera);
+  raycaster.setFromCamera(new THREE.Vector2((px/view.w)*2-1,-(py/view.h)*2+1),camera);
   var v=new THREE.Vector3();
   return raycaster.ray.intersectPlane(groundPlane,v)?v:null;
 }
@@ -116,16 +117,17 @@ export var el=renderer.domElement;
 el.addEventListener('contextmenu',function(e){e.preventDefault();});
 el.addEventListener('pointerdown',function(e){
   try{el.setPointerCapture(e.pointerId);}catch(err){}
+  var lp=toLogical(e.clientX,e.clientY);
   if(e.pointerType==='mouse'&&(e.button===1||e.button===2)){
-    rotateDrag={id:e.pointerId,x:e.clientX};
+    rotateDrag={id:e.pointerId,x:lp.x};
     downInfo=null;panStart=null;state.follow=null;
     return;
   }
-  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  pointers[e.pointerId]={x:lp.x,y:lp.y};
   var ids=Object.keys(pointers);
   if(ids.length===1){
-    downInfo={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};
-    panStart={x:e.clientX,y:e.clientY,tx:cam.target.x,tz:cam.target.z};
+    downInfo={x:lp.x,y:lp.y,t:performance.now(),moved:false};
+    panStart={x:lp.x,y:lp.y,tx:cam.target.x,tz:cam.target.z};
   }else if(ids.length===2){
     var a=pointers[ids[0]],b=pointers[ids[1]];
     pinchDist=Math.hypot(a.x-b.x,a.y-b.y);
@@ -135,13 +137,14 @@ el.addEventListener('pointerdown',function(e){
   }
 });
 el.addEventListener('pointermove',function(e){
+  var lp=toLogical(e.clientX,e.clientY);
   if(rotateDrag&&e.pointerId===rotateDrag.id){
-    var rdx=e.clientX-rotateDrag.x;rotateDrag.x=e.clientX;
+    var rdx=lp.x-rotateDrag.x;rotateDrag.x=lp.x;
     cam.yaw+=rdx*0.008;cam.yawTarget=cam.yaw;applyCam();
     return;
   }
   if(!pointers[e.pointerId])return;
-  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  pointers[e.pointerId]={x:lp.x,y:lp.y};
   var ids=Object.keys(pointers);
   if(ids.length===2){
     var a=pointers[ids[0]],b=pointers[ids[1]];
@@ -172,14 +175,14 @@ el.addEventListener('pointermove',function(e){
     pinchDist=d;pinchMid=mid;pinchAngle=ang;return;
   }
   if(panStart&&downInfo){
-    var dx=e.clientX-panStart.x,dy=e.clientY-panStart.y;
+    var dx=lp.x-panStart.x,dy=lp.y-panStart.y;
     if(!downInfo.moved&&Math.hypot(dx,dy)>12){
       downInfo.moved=true;state.follow=null;
-      panStart={x:e.clientX,y:e.clientY,tx:cam.target.x,tz:cam.target.z};
+      panStart={x:lp.x,y:lp.y,tx:cam.target.x,tz:cam.target.z};
       dx=0;dy=0;
     }
     if(downInfo.moved){
-      var scale=2*cam.dist*Math.tan(camera.fov*Math.PI/360)*camera.aspect/innerWidth;
+      var scale=2*cam.dist*Math.tan(camera.fov*Math.PI/360)*camera.aspect/view.w;
       var r=camRight(),u=camUpGround(),k=dy*scale/Math.sin(cam.pitch);
       cam.target.x=panStart.tx-dx*scale*r.x+k*u.x;
       cam.target.z=panStart.tz-dx*scale*r.z+k*u.z;
@@ -198,7 +201,7 @@ export function endPointer(e){
     panStart={x:p.x,y:p.y,tx:cam.target.x,tz:cam.target.z};
     pinchDist=0;pinchMid=null;
   }else if(ids.length===0){panStart=null;pinchDist=0;pinchMid=null;downInfo=null;}
-  if(wasTap)handleTap(e.clientX,e.clientY);
+  if(wasTap){var lp=toLogical(e.clientX,e.clientY);handleTap(lp.x,lp.y);}
 }
 el.addEventListener('pointerup',endPointer);
 el.addEventListener('pointercancel',function(e){
@@ -208,12 +211,14 @@ el.addEventListener('pointercancel',function(e){
 el.addEventListener('wheel',function(e){
   e.preventDefault();
   state.follow=null;
-  zoomAt(e.clientX,e.clientY,e.deltaY>0?1.09:0.92);
+  var lp=toLogical(e.clientX,e.clientY);
+  zoomAt(lp.x,lp.y,e.deltaY>0?1.09:0.92);
 },{passive:false});
 function onResize(){
-  camera.aspect=innerWidth/Math.max(1,innerHeight);
+  applyViewport();
+  camera.aspect=view.w/Math.max(1,view.h);
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
+  renderer.setSize(view.w,view.h);
   setPointScale();
   applyCam();
 }
@@ -225,25 +230,10 @@ window.addEventListener('orientationchange',function(){
 });
 if(window.screen&&screen.orientation&&screen.orientation.addEventListener)
   screen.orientation.addEventListener('change',function(){setTimeout(onResize,60);});
-/* landscape-first: on touch devices try fullscreen + orientation lock
-   from the start tap (user gesture). Space/WebView usually refuses —
-   fail silently, the rotate hint covers portrait instead. */
-function tryLandscapeLock(){
-  try{
-    if(!window.matchMedia('(pointer:coarse)').matches&&innerWidth>=1024)return;
-    var el=document.documentElement;
-    var lock=function(){
-      try{
-        if(screen.orientation&&screen.orientation.lock)
-          screen.orientation.lock('landscape').catch(function(){});
-      }catch(e){}
-    };
-    if(el.requestFullscreen){
-      var p=el.requestFullscreen();
-      if(p&&p.then)p.then(lock).catch(lock);else lock();
-    }else lock();
-  }catch(e){}
-}
+/* No fullscreen/orientation-lock attempt: the Muse container is
+   portrait-locked and lock() is a no-op there. Portrait phones get
+   forced-landscape rendering instead (core/Viewport.js rotates #app),
+   which works the same in browser, WebView and APK. */
 export var prevSpeed=1;
 window.addEventListener('keydown',function(e){
   if(!state.started){
@@ -279,7 +269,6 @@ window.addEventListener('keydown',function(e){
 });
 
 $('startBtn').addEventListener('click',function(){
-  tryLandscapeLock();
   audio();sfx('select');state.started=true;
   $('start').style.display='none';
   setTool('mark');

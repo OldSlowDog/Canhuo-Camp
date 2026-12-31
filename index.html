@@ -11,13 +11,30 @@
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;overflow:hidden;background:#1a1611}
   body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);
-    -webkit-user-select:none;user-select:none;touch-action:none}
+    -webkit-user-select:none;user-select:none;touch-action:none;
+    --lw:100vw;--lh:100dvh;--pw:100vw;--ph:100dvh;
+    --sa-t:env(safe-area-inset-top,0px);--sa-r:env(safe-area-inset-right,0px);
+    --sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px)}
+  /* forced landscape: portrait phones (Muse container cannot rotate)
+     lay #app out at logical landscape size and CSS-rotate it 90deg
+     clockwise; player turns the phone counter-clockwise, port right.
+     Fixed-position children anchor to the transformed #app. */
+  #app{position:fixed;inset:0;overflow:hidden}
+  body.rot90{--sa-t:env(safe-area-inset-right,0px);
+    --sa-r:env(safe-area-inset-bottom,0px);
+    --sa-b:env(safe-area-inset-left,0px);
+    --sa-l:env(safe-area-inset-top,0px)}
+  body.rot90 #app{inset:auto;left:var(--pw);top:0;
+    width:var(--ph);height:var(--pw);
+    transform-origin:0 0;transform:rotate(90deg)}
+  .rot-note{display:none}
+  body.rot90 .rot-note{display:block;color:var(--amber2)}
   #scene{position:fixed;inset:0}#scene canvas{display:block}
   #vignette{position:fixed;inset:0;z-index:10;pointer-events:none;
     background:radial-gradient(ellipse 118% 92% at 50% 42%,transparent 58%,rgba(8,7,14,.30) 100%)}
   button{font-family:inherit;color:var(--ink);background:none;border:none;cursor:pointer}
   .plate{background:var(--plate);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(6px)}
-  #topbar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;
+  #topbar{position:fixed;top:calc(var(--sa-t) + 8px);left:8px;right:8px;
     display:flex;align-items:stretch;gap:8px;z-index:20;pointer-events:none}
   #topbar>*{pointer-events:auto}
   #resources{display:flex;align-items:center;gap:14px;padding:7px 14px;font-size:15px;font-weight:600}
@@ -38,20 +55,20 @@
   .mute-btn.muted{color:var(--dim)}
   .mute-btn.muted .waves{display:none}
   .mute-btn.muted .slash{display:block}
-  #chips{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);left:8px;z-index:20;
+  #chips{position:fixed;top:calc(var(--sa-t) + 62px);left:8px;z-index:20;
     display:flex;flex-direction:column;gap:6px}
   .chip{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 7px;text-align:left;min-height:44px}
   .chip .face{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.35)}
   .chip .nm{font-size:13px;font-weight:700;line-height:1.15}
   .chip .st{font-size:11px;color:var(--dim);line-height:1.15;max-width:128px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .chip.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
-  #objective{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:8px;z-index:20;
+  #objective{position:fixed;top:calc(var(--sa-t) + 62px);right:8px;z-index:20;
     padding:9px 12px;font-size:12.5px;line-height:1.75;max-width:196px}
   #objective h3{font-size:12px;letter-spacing:.14em;color:var(--amber2);margin-bottom:2px}
   #objective .done{color:var(--dim);text-decoration:line-through}
   #objective .box{display:inline-block;width:13px;color:var(--green);font-weight:700}
   #toolbar{position:fixed;left:8px;right:8px;z-index:20;
-    bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 8px);
+    bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 8px);
     display:flex;flex-direction:column;gap:8px;align-items:center}
   #tray{display:none;gap:8px;padding:8px;flex-wrap:wrap;justify-content:center;max-width:100%}
   #tray.show{display:flex}
@@ -70,8 +87,8 @@
   .tool small{font-size:10.5px;color:var(--dim);font-weight:400}
   .tool.on{background:rgba(232,163,61,.2);border-color:var(--amber);color:var(--amber2)}
   .tool.on small{color:var(--amber2)}
-  #info{position:fixed;left:8px;z-index:21;width:min(320px,calc(100vw - 16px));
-    bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 78px);
+  #info{position:fixed;left:8px;z-index:21;width:min(320px,calc(var(--lw) - 16px));
+    bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 78px);
     padding:12px 14px;display:none}
   #info.show{display:block}
   #info h2{font-size:17px;display:flex;align-items:baseline;gap:8px}
@@ -89,11 +106,11 @@
   #info .act button.ghost{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line);flex:0 0 72px}
   #infoClose{position:absolute;top:4px;right:4px;width:40px;height:40px;font-size:18px;color:var(--dim)}
   #toast{position:fixed;left:50%;transform:translateX(-50%) translateY(-8px);z-index:30;
-    top:calc(env(safe-area-inset-top,0px) + 60px);padding:8px 16px;font-size:13.5px;font-weight:600;
+    top:calc(var(--sa-t) + 60px);padding:8px 16px;font-size:13.5px;font-weight:600;
     opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center;
-    line-height:1.45;max-width:min(520px,68vw)}
-  #nextGoal{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);right:8px;z-index:20;
-    padding:7px 11px;font-size:12px;font-weight:600;color:var(--amber2);max-width:46vw;text-align:right}
+    line-height:1.45;max-width:min(520px,calc(var(--lw)*0.68))}
+  #nextGoal{display:none;position:fixed;top:calc(var(--sa-t) + 62px);right:8px;z-index:20;
+    padding:7px 11px;font-size:12px;font-weight:600;color:var(--amber2);max-width:calc(var(--lw)*0.46);text-align:right}
   .res.pop{animation:respop .45s ease}
   @keyframes respop{35%{transform:scale(1.22);color:var(--amber2)}}
   #placeBtn.invalid{background:rgba(217,106,78,.25);color:#f0b9a8;border-color:var(--red)}
@@ -121,7 +138,7 @@
     text-shadow:0 1px 4px rgba(0,0,0,.7);transform:translate(-50%,-100%);white-space:nowrap}
   #start{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;
     background:linear-gradient(to top,rgba(12,9,6,.72),rgba(12,9,6,0) 55%);padding:16px;
-    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 22px)}
+    padding-bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 22px)}
   #start .card{width:min(460px,100%);padding:20px 22px 18px;background:var(--plate2)}
   #start h1{font-size:26px;letter-spacing:.04em}
   #start h1 span{color:var(--amber2)}
@@ -132,14 +149,14 @@
   #err{position:fixed;inset:auto 10px 10px 10px;z-index:99;display:none;background:#5a1f16;color:#ffe2d6;
     padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.5}
   /* ---- debug overlay (developer tools, default off) ---- */
-  #debugBtn{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 206px);z-index:41;
+  #debugBtn{position:fixed;right:8px;top:calc(var(--sa-t) + 206px);z-index:41;
     min-width:58px;min-height:40px;padding:6px 10px;font-size:13px;font-weight:700;
     display:flex;align-items:center;justify-content:center;gap:5px}
   #debugBtn .dbg-count{display:none;min-width:18px;height:18px;border-radius:9px;padding:0 4px;
     background:var(--amber);color:#241a0c;font-size:11px;font-weight:800;line-height:18px;text-align:center}
   #debugBtn.any .dbg-count{display:inline-block}
-  #debugPanel{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 206px);z-index:42;
-    width:min(302px,calc(100vw - 16px));max-height:calc(100dvh - 286px);overflow-y:auto;
+  #debugPanel{position:fixed;right:8px;top:calc(var(--sa-t) + 206px);z-index:42;
+    width:min(302px,calc(var(--lw) - 16px));max-height:calc(var(--lh) - 286px);overflow-y:auto;
     padding:10px 12px 12px;display:none;background:var(--plate2);touch-action:pan-y;
     -webkit-overflow-scrolling:touch}
   #debugPanel.show{display:block}
@@ -165,11 +182,11 @@
   .dbg-legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;
     vertical-align:-1px}
   .p0{color:#ff7a6e}.p1{color:#ffb84d}.p2{color:#a8d47e}.p3{color:#8fc6dd}.p4{color:#c9a6e8}
-  #dbgReadouts{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 214px);z-index:21;
-    width:min(288px,76vw);display:flex;flex-direction:column;gap:6px;pointer-events:none}
+  #dbgReadouts{position:fixed;left:8px;top:calc(var(--sa-t) + 214px);z-index:21;
+    width:min(288px,calc(var(--lw)*0.76));display:flex;flex-direction:column;gap:6px;pointer-events:none}
   .dbg-read{display:none;padding:7px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     font-size:10.5px;line-height:1.55;white-space:pre-wrap;word-break:break-all;
-    max-height:46dvh;overflow:hidden}
+    max-height:calc(var(--lh)*0.46);overflow:hidden}
   .dbg-read.show{display:block}
   .dbg-read .hd{color:var(--amber2);font-weight:700}
   .dbg-read .dim{color:var(--dim)}
@@ -185,7 +202,7 @@
     transform:translateX(-50%);padding:2px 8px;font-size:10.5px;font-weight:700;color:var(--amber2);
     font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
   #dbgFocusLab.show{display:block}
-  #camCtl{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 254px);
+  #camCtl{position:fixed;right:8px;top:calc(var(--sa-t) + 254px);
     z-index:20;display:flex;gap:2px;padding:3px}
   #camCtl button{width:42px;height:42px;border-radius:8px;font-size:19px;font-weight:700;
     display:grid;place-items:center;background:rgba(255,255,255,.05)}
@@ -195,116 +212,98 @@
     will-change:transform}
   #needle i{font-style:normal;font-size:13px;color:#e05a4e}
   #needle b{font-size:9px;color:var(--dim);letter-spacing:.05em}
-  @media (max-width:640px){
-    #objective{display:none}
-    #topbar{gap:6px}
-    #resources{gap:8px;padding:6px 9px;font-size:13.5px}
-    .res{gap:4px}.res .dot{width:9px;height:9px}
-    .res small{display:none}#clock small{display:none}
-    #clockbox{gap:6px;padding:5px 6px 5px 9px}
-    #clock{font-size:13.5px}
-    .speeds{gap:3px}
-    .speeds button{min-width:30px;height:34px;padding:0 3px;font-size:11.5px}
-    .mute-btn{width:33px;height:34px}
-    #clockbox{gap:5px;padding:5px 5px 5px 8px}
-    .tool{min-width:80px}.chip .st{max-width:102px}
-    #nextGoal{display:block}
-    .build-btn{min-width:76px;padding:7px 8px}
-    #toast{max-width:58vw;font-size:12.5px}
-    #debugBtn{top:calc(env(safe-area-inset-top,0px) + 104px)}
-    #camCtl{top:calc(env(safe-area-inset-top,0px) + 152px)}
-    #camCtl button{width:40px;height:40px}
-    #debugPanel{top:calc(env(safe-area-inset-top,0px) + 104px);
-      max-height:calc(100dvh - 196px)}
-    #dbgReadouts{top:calc(env(safe-area-inset-top,0px) + 214px);width:min(282px,76vw)}
-    .dbg-read{font-size:10px}
-  }
+    body.narrow #objective{display:none}
+  body.narrow #topbar{gap:6px}
+  body.narrow #resources{gap:8px;padding:6px 9px;font-size:13.5px}
+  body.narrow .res{gap:4px}
+  body.narrow .res .dot{width:9px;height:9px}
+  body.narrow .res small{display:none}
+  body.narrow #clock small{display:none}
+  body.narrow #clockbox{gap:6px;padding:5px 6px 5px 9px}
+  body.narrow #clock{font-size:13.5px}
+  body.narrow .speeds{gap:3px}
+  body.narrow .speeds button{min-width:30px;height:34px;padding:0 3px;font-size:11.5px}
+  body.narrow .mute-btn{width:33px;height:34px}
+  body.narrow #clockbox{gap:5px;padding:5px 5px 5px 8px}
+  body.narrow .tool{min-width:80px}
+  body.narrow .chip .st{max-width:102px}
+  body.narrow #nextGoal{display:block}
+  body.narrow .build-btn{min-width:76px;padding:7px 8px}
+  body.narrow #toast{max-width:calc(var(--lw)*0.58);font-size:12.5px}
+  body.narrow #debugBtn{top:calc(var(--sa-t) + 104px)}
+  body.narrow #camCtl{top:calc(var(--sa-t) + 152px)}
+  body.narrow #camCtl button{width:40px;height:40px}
+  body.narrow #debugPanel{top:calc(var(--sa-t) + 104px);
+      max-height:calc(var(--lh) - 196px)}
+  body.narrow #dbgReadouts{top:calc(var(--sa-t) + 214px);width:min(282px,calc(var(--lw)*0.76))}
+  body.narrow .dbg-read{font-size:10px}
   /* ---- landscape-first layout (915x412 baseline) ----
      Wide but short: compact top bar, colonist chips down the left,
      objectives top-right, tools bottom-center, camera controls in the
      right thumb zone, debug bottom-left, info docked right. The
      center of the screen stays clear for the camp. */
-  #rotateHint{display:none}
-  @media (orientation:landscape) and (max-height:600px){
-    #topbar{top:calc(env(safe-area-inset-top,0px) + 6px);
-      left:calc(env(safe-area-inset-left,0px) + 8px);
-      right:calc(env(safe-area-inset-right,0px) + 8px);gap:6px}
-    #resources{gap:10px;padding:5px 12px;font-size:14px}
-    #clockbox{gap:7px;padding:4px 6px 4px 11px}
-    #clock{font-size:14px}
-    .speeds button{min-width:34px;height:32px}
-    .mute-btn{width:34px;height:32px}
-    #chips{top:calc(env(safe-area-inset-top,0px) + 54px);
-      left:calc(env(safe-area-inset-left,0px) + 8px);gap:5px}
-    .chip{min-height:38px;padding:4px 9px 4px 6px;gap:7px}
-    .chip .face{width:22px;height:22px}
-    .chip .nm{font-size:12px}
-    .chip .st{font-size:10.5px;max-width:104px}
-    #objective{top:calc(env(safe-area-inset-top,0px) + 54px);
-      right:calc(env(safe-area-inset-right,0px) + 8px);
+    body.landscape #topbar{top:calc(var(--sa-t) + 6px);
+      left:calc(var(--sa-l) + 8px);
+      right:calc(var(--sa-r) + 8px);gap:6px}
+  body.landscape #resources{gap:10px;padding:5px 12px;font-size:14px}
+  body.landscape #clockbox{gap:7px;padding:4px 6px 4px 11px}
+  body.landscape #clock{font-size:14px}
+  body.landscape .speeds button{min-width:34px;height:32px}
+  body.landscape .mute-btn{width:34px;height:32px}
+  body.landscape #chips{top:calc(var(--sa-t) + 54px);
+      left:calc(var(--sa-l) + 8px);gap:5px}
+  body.landscape .chip{min-height:38px;padding:4px 9px 4px 6px;gap:7px}
+  body.landscape .chip .face{width:22px;height:22px}
+  body.landscape .chip .nm{font-size:12px}
+  body.landscape .chip .st{font-size:10.5px;max-width:104px}
+  body.landscape #objective{top:calc(var(--sa-t) + 54px);
+      right:calc(var(--sa-r) + 8px);
       padding:7px 10px;font-size:11.5px;line-height:1.55;max-width:178px}
-    #objective h3{font-size:11px}
-    #nextGoal{display:none}
-    #toast{top:calc(env(safe-area-inset-top,0px) + 52px);max-width:44vw;font-size:12.5px}
-    #toolbar{left:calc(env(safe-area-inset-left,0px) + 8px);
-      right:calc(env(safe-area-inset-right,0px) + 8px);gap:6px;
-      bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 6px)}
-    #tools{padding:4px;gap:4px}
-    .tool{min-width:96px;height:46px;font-size:14px}
-    .tool small{font-size:10px}
-    #tray{flex-wrap:nowrap;overflow-x:auto;max-width:min(640px,72vw);
+  body.landscape #objective h3{font-size:11px}
+  body.landscape #nextGoal{display:none}
+  body.landscape #toast{top:calc(var(--sa-t) + 52px);max-width:calc(var(--lw)*0.44);font-size:12.5px}
+  body.landscape #toolbar{left:calc(var(--sa-l) + 8px);
+      right:calc(var(--sa-r) + 8px);gap:6px;
+      bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 6px)}
+  body.landscape #tools{padding:4px;gap:4px}
+  body.landscape .tool{min-width:96px;height:46px;font-size:14px}
+  body.landscape .tool small{font-size:10px}
+  body.landscape #tray{flex-wrap:nowrap;overflow-x:auto;max-width:min(640px,calc(var(--lw)*0.72));
       padding:6px;gap:6px;touch-action:pan-x}
-    .build-btn{min-width:82px;min-height:50px;padding:5px 9px;flex:none}
-    .build-btn b{font-size:14px}
-    .build-legend{flex:0 0 auto;flex-direction:column;gap:2px;
+  body.landscape .build-btn{min-width:82px;min-height:50px;padding:5px 9px;flex:none}
+  body.landscape .build-btn b{font-size:14px}
+  body.landscape .build-legend{flex:0 0 auto;flex-direction:column;gap:2px;
       justify-content:center;font-size:11px;white-space:nowrap}
-    /* info docks to the right edge, never center, never over the camp */
-    #info{left:auto;right:calc(env(safe-area-inset-right,0px) + 8px);
-      top:calc(env(safe-area-inset-top,0px) + 54px);bottom:auto;
-      width:min(296px,38vw);max-height:calc(100dvh - 132px);
+  body.landscape #info{left:auto;right:calc(var(--sa-r) + 8px);
+      top:calc(var(--sa-t) + 54px);bottom:auto;
+      width:min(296px,calc(var(--lw)*0.38));max-height:calc(var(--lh) - 132px);
       overflow-y:auto;padding:10px 12px;touch-action:pan-y;z-index:23}
-    #info h2{font-size:15.5px}
-    #info .desc{font-size:12px;margin:3px 0 6px}
-    #info .act button{min-height:40px}
-    /* camera rotation: right thumb zone, above the toolbar line */
-    #camCtl{top:auto;right:calc(env(safe-area-inset-right,0px) + 8px);
-      bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 6px)}
-    #camCtl button{width:40px;height:40px}
-    /* debug: left thumb corner, panel opens upward from it */
-    #debugBtn{top:auto;right:auto;left:calc(env(safe-area-inset-left,0px) + 8px);
-      bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 6px);
+  body.landscape #info h2{font-size:15.5px}
+  body.landscape #info .desc{font-size:12px;margin:3px 0 6px}
+  body.landscape #info .act button{min-height:40px}
+  body.landscape #camCtl{top:auto;right:calc(var(--sa-r) + 8px);
+      bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 6px)}
+  body.landscape #camCtl button{width:40px;height:40px}
+  body.landscape #debugBtn{top:auto;right:auto;left:calc(var(--sa-l) + 8px);
+      bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 6px);
       min-width:54px;min-height:38px}
-    #debugPanel{top:auto;right:auto;left:calc(env(safe-area-inset-left,0px) + 8px);
-      bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 52px);
-      width:min(300px,44vw);max-height:calc(100dvh - 132px)}
-    #dbgReadouts{top:calc(env(safe-area-inset-top,0px) + 186px);
-      left:calc(env(safe-area-inset-left,0px) + 8px);width:min(280px,40vw)}
-    .dbg-read{max-height:34dvh}
-    /* start card: wide and low, camp stays visible above it */
-    #start{align-items:flex-end;padding:12px;
-      padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px)}
-    #start .card{width:min(680px,94vw);padding:14px 20px 14px}
-    #start h1{font-size:22px}
-    #start p{font-size:12.5px;line-height:1.6;margin:5px 0 2px}
-    #startBtn{min-height:46px;margin-top:10px;font-size:16px}
-  }
-  /* ---- portrait phones: ask for landscape, campfire dusk, no error ---- */
-  @media (orientation:portrait) and (max-width:900px){
-    #rotateHint{display:flex;position:fixed;inset:0;z-index:60;
-      align-items:center;justify-content:center;padding:24px;
-      background:radial-gradient(ellipse 90% 55% at 50% 68%,rgba(232,163,61,.20),transparent 70%),
-        linear-gradient(to bottom,rgba(20,17,26,.88),rgba(26,20,14,.94));
-      backdrop-filter:blur(3px)}
-    #rotateHint .rot-card{text-align:center;max-width:320px}
-    #rotateHint .rot-phone{animation:rotHint 2.2s ease-in-out infinite}
-    @keyframes rotHint{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-90deg)}}
-    #rotateHint h2{font-size:22px;margin:14px 0 6px;letter-spacing:.06em}
-    #rotateHint p{font-size:13.5px;color:var(--dim);line-height:1.7}
-  }
+  body.landscape #debugPanel{top:auto;right:auto;left:calc(var(--sa-l) + 8px);
+      bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 52px);
+      width:min(300px,calc(var(--lw)*0.44));max-height:calc(var(--lh) - 132px)}
+  body.landscape #dbgReadouts{top:calc(var(--sa-t) + 186px);
+      left:calc(var(--sa-l) + 8px);width:min(280px,calc(var(--lw)*0.4))}
+  body.landscape .dbg-read{max-height:calc(var(--lh)*0.34)}
+  body.landscape #start{align-items:flex-end;padding:12px;
+      padding-bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 14px)}
+  body.landscape #start .card{width:min(680px,calc(var(--lw)*0.94));padding:14px 20px 14px}
+  body.landscape #start h1{font-size:22px}
+  body.landscape #start p{font-size:12.5px;line-height:1.6;margin:5px 0 2px}
+  body.landscape #startBtn{min-height:46px;margin-top:10px;font-size:16px}
 
 </style>
 </head>
 <body>
+<div id="app">
 <div id="scene"></div>
 <div id="vignette"></div>
 <div id="topbar">
@@ -397,24 +396,12 @@
     <h1>残火营地 <span>3D</span></h1>
     <p>三名殖民者在黄昏的林地里扎了营。你不用操控任何人——<b>标记资源、规划建造</b>，他们会自己派工干活。</p>
     <p><b>拖动</b>平移视角 · <b>双指</b>缩放/扭转旋转 · <b>⟲ ⟳</b> 转视角看墙后 · <b>点选</b>任何物体都能查看、标记采集、清除或拆除。天黑前，给他们一张床。</p>
+    <p class="rot-note">画面已为你转成横屏——把手机向左横过来拿（充电口在右），营地就是正的。</p>
     <button id="startBtn">开始殖民</button>
   </div>
 </div>
-<div id="rotateHint" role="alert">
-  <div class="rot-card">
-    <svg class="rot-phone" width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">
-      <rect x="24" y="8" width="24" height="48" rx="5" stroke="#e8a33d" stroke-width="3"/>
-      <circle cx="36" cy="49" r="2.4" fill="#e8a33d"/>
-      <path d="M14 22a26 26 0 0 1 12-12" stroke="#ffb84d" stroke-width="3" stroke-linecap="round"/>
-      <path d="M26 4v7h-7" stroke="#ffb84d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M58 50a26 26 0 0 1-12 12" stroke="#ffb84d" stroke-width="3" stroke-linecap="round"/>
-      <path d="M46 68v-7h7" stroke="#ffb84d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <h2>请旋转到横屏</h2>
-    <p>残火营地是横屏游戏，横过来营地才看得全。</p>
-  </div>
-</div>
 <div id="err"></div>
+</div>
 <script>
 /* Three.js r186 (REVISION 186), global build exposing window.THREE,
    extracted verbatim from the previous single-file build.
@@ -5285,9 +5272,51 @@ three/build/three.module.js:
   var BLOB_R = Object.assign(derive2(RESOURCE_TYPES, "blobR"), derive2(BUILDINGS, "blobR"));
   var MARK_Y = Object.assign(derive2(RESOURCE_TYPES, "markY"), derive2(BUILDINGS, "markY"));
 
+  // src/core/Viewport.js
+  var view = {
+    rotated: false,
+    vw: innerWidth,
+    vh: innerHeight,
+    w: innerWidth,
+    h: innerHeight
+  };
+  function computeViewport() {
+    var vw = innerWidth, vh = innerHeight;
+    var coarse = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+    var rotated = vh > vw && vw <= 900 && (coarse || vw <= 640);
+    view.rotated = rotated;
+    view.vw = vw;
+    view.vh = vh;
+    view.w = rotated ? vh : vw;
+    view.h = rotated ? vw : vh;
+    return view;
+  }
+  function applyViewport() {
+    computeViewport();
+    var b = document.body;
+    if (b) {
+      b.classList.toggle("rot90", view.rotated);
+      b.classList.toggle("landscape", view.w > view.h && view.h <= 600);
+      b.classList.toggle("narrow", view.w <= 640);
+      var s = b.style;
+      s.setProperty("--lw", view.w + "px");
+      s.setProperty("--lh", view.h + "px");
+      s.setProperty("--pw", view.vw + "px");
+      s.setProperty("--ph", view.vh + "px");
+    }
+    return view;
+  }
+  function toLogical(px, py) {
+    return view.rotated ? { x: py, y: view.vw - px } : { x: px, y: py };
+  }
+  function toPhysical(x, y) {
+    return view.rotated ? { x: view.vw - y, y: x } : { x, y };
+  }
+  applyViewport();
+
   // src/rendering/CameraController.js
-  var camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 220);
-  var _aspect = innerWidth / Math.max(1, innerHeight);
+  var camera = new THREE.PerspectiveCamera(42, view.w / Math.max(1, view.h), 0.1, 220);
+  var _aspect = view.w / Math.max(1, view.h);
   var cam = {
     target: new THREE.Vector3(0.5, 0, 1),
     dist: _aspect >= 1.8 ? 24 : _aspect > 1.2 ? 26 : 32,
@@ -5330,8 +5359,8 @@ three/build/three.module.js:
 
   // src/rendering/SceneManager.js
   var renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, innerWidth < 640 ? 1.85 : 2));
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Math.min(view.vw, view.vh) < 640 ? 1.85 : 2));
+  renderer.setSize(view.w, view.h);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -5346,7 +5375,7 @@ three/build/three.module.js:
   var sun = new THREE.DirectionalLight(16756838, 2);
   sun.position.set(-18, 16, 8);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(innerWidth < 640 ? 1024 : 2048, innerWidth < 640 ? 1024 : 2048);
+  sun.shadow.mapSize.set(Math.min(view.vw, view.vh) < 640 ? 1024 : 2048, Math.min(view.vw, view.vh) < 640 ? 1024 : 2048);
   sun.shadow.camera.left = -24;
   sun.shadow.camera.right = 24;
   sun.shadow.camera.top = 24;
@@ -5362,7 +5391,7 @@ three/build/three.module.js:
   scene.add(fill);
 
   // src/world/Grid.js
-  function key2(x, z) {
+  function key(x, z) {
     return x + "," + z;
   }
   function tileToWorld(gx, gz) {
@@ -5806,7 +5835,7 @@ three/build/three.module.js:
     el2.className = "float";
     el2.textContent = text;
     el2.style.color = color || "#f3ead9";
-    document.body.appendChild(el2);
+    (document.getElementById("app") || document.body).appendChild(el2);
     floats.push({ el: el2, x, y, z, t: 0 });
   }
   var projV = new THREE.Vector3();
@@ -5821,8 +5850,8 @@ three/build/three.module.js:
         continue;
       }
       projV.set(f.x, f.y, f.z).project(camera);
-      f.el.style.left = (projV.x * 0.5 + 0.5) * innerWidth + "px";
-      f.el.style.top = (-projV.y * 0.5 + 0.5) * innerHeight + "px";
+      f.el.style.left = (projV.x * 0.5 + 0.5) * view.w + "px";
+      f.el.style.top = (-projV.y * 0.5 + 0.5) * view.h + "px";
       f.el.style.opacity = String(1 - f.t / 1.6);
     }
   }
@@ -6026,8 +6055,8 @@ three/build/three.module.js:
   }
   function pond() {
     [[6, 22], [7, 22], [8, 22], [6, 23], [7, 23], [8, 23], [7, 24], [8, 24], [9, 23]].forEach(function(c) {
-      water[key2(c[0], c[1])] = true;
-      blocked[key2(c[0], c[1])] = true;
+      water[key(c[0], c[1])] = true;
+      blocked[key(c[0], c[1])] = true;
     });
     var w = tileToWorld(7.6, 23.1);
     terrain.pondCenter = { x: w.x, z: w.z };
@@ -6192,8 +6221,8 @@ three/build/three.module.js:
       fuelNoWoodWarned: false
     };
     world.objects.push(obj);
-    if (obj.built) blocked[key2(gx, gz)] = obj;
-    if (type === "bed" && obj.built) blocked[key2(gx, gz + 1)] = obj;
+    if (obj.built) blocked[key(gx, gz)] = obj;
+    if (type === "bed" && obj.built) blocked[key(gx, gz + 1)] = obj;
     registerPick(group, { kind: "object", obj });
     if (obj.built) addBlobFor(obj);
     if (type === "campfire" && obj.built) fires.push(obj);
@@ -6202,7 +6231,7 @@ three/build/three.module.js:
   function scatter() {
     function free(gx2, gz2) {
       if (gx2 < 2 || gz2 < 2 || gx2 > W - 3 || gz2 > H - 3) return false;
-      if (blocked[key2(gx2, gz2)]) return false;
+      if (blocked[key(gx2, gz2)]) return false;
       if (Math.abs(gx2 - CAMP.gx) < 4 && Math.abs(gz2 - CAMP.gz) < 4) return false;
       return true;
     }
@@ -6441,7 +6470,7 @@ three/build/three.module.js:
   var wallMatB = mat(9070655);
   var wallMatC = mat(6243626);
   function isWallAt(gx, gz) {
-    var b = blocked[key2(gx, gz)];
+    var b = blocked[key(gx, gz)];
     return !!(b && b.type === "wall");
   }
   function wallMaskAt(gx, gz) {
@@ -6591,7 +6620,7 @@ three/build/three.module.js:
   }
   function refreshWallsAround(gx, gz) {
     for (var dx = -1; dx <= 1; dx++) for (var dz = -1; dz <= 1; dz++) {
-      var b = blocked[key2(gx + dx, gz + dz)];
+      var b = blocked[key(gx + dx, gz + dz)];
       if (b && b.type === "wall") refreshWall(b);
     }
   }
@@ -6603,12 +6632,12 @@ three/build/three.module.js:
       sfx("deny");
       return false;
     }
-    if (blocked[key2(gx, gz)]) {
+    if (blocked[key(gx, gz)]) {
       toast("\u8FD9\u91CC\u88AB\u5360\u4F4F\u4E86\uFF0C\u6362\u4E2A\u4F4D\u7F6E");
       sfx("deny");
       return false;
     }
-    if (type === "bed" && (blocked[key2(gx, gz + 1)] || gz + 1 >= H - 1)) {
+    if (type === "bed" && (blocked[key(gx, gz + 1)] || gz + 1 >= H - 1)) {
       toast("\u5E8A\u9700\u8981\u524D\u540E\u4E24\u683C\u7A7A\u5730");
       sfx("deny");
       return false;
@@ -6634,8 +6663,8 @@ three/build/three.module.js:
     obj.mats = mats;
     if (type === "wall") obj.wallSig = winfo.mask + "/" + winfo.diag + "/0";
     addBlobFor(obj);
-    blocked[key2(gx, gz)] = obj;
-    if (type === "bed") blocked[key2(gx, gz + 1)] = obj;
+    blocked[key(gx, gz)] = obj;
+    if (type === "bed") blocked[key(gx, gz + 1)] = obj;
     if (type === "wall") refreshWallsAround(gx, gz);
     world.jobs.push({ kind: "build", obj, claimedBy: null });
     burst(obj, "#2e9fd8", 10);
@@ -6668,8 +6697,8 @@ three/build/three.module.js:
       scene.remove(obj.blob);
       obj.blob = null;
     }
-    if (blocked[key2(obj.gx, obj.gz)] === obj) delete blocked[key2(obj.gx, obj.gz)];
-    if (obj.type === "bed" && blocked[key2(obj.gx, obj.gz + 1)] === obj) delete blocked[key2(obj.gx, obj.gz + 1)];
+    if (blocked[key(obj.gx, obj.gz)] === obj) delete blocked[key(obj.gx, obj.gz)];
+    if (obj.type === "bed" && blocked[key(obj.gx, obj.gz + 1)] === obj) delete blocked[key(obj.gx, obj.gz + 1)];
     world.objects = world.objects.filter(function(o) {
       return o !== obj;
     });
@@ -6878,9 +6907,9 @@ three/build/three.module.js:
     return sp;
   }
   function setPreviewLabel(sp, text, color) {
-    var key3 = text + "|" + color;
-    if (sp.userData.labelKey === key3) return;
-    sp.userData.labelKey = key3;
+    var key2 = text + "|" + color;
+    if (sp.userData.labelKey === key2) return;
+    sp.userData.labelKey = key2;
     var cv = document.createElement("canvas");
     cv.width = 384;
     cv.height = 96;
@@ -7726,14 +7755,14 @@ three/build/three.module.js:
   // src/world/Pathfinder.js
   function passable(gx, gz, allowObj) {
     if (gx < 0 || gz < 0 || gx >= W || gz >= H) return false;
-    var b = blocked[key2(gx, gz)];
+    var b = blocked[key(gx, gz)];
     if (!b) return true;
     return allowObj && b === allowObj;
   }
   function findPath(sx, sz, tx, tz, allowObj) {
     if (sx === tx && sz === tz) return [];
     var open = [{ x: sx, z: sz, g: 0, f: 0, p: null }], seen = {};
-    seen[key2(sx, sz)] = open[0];
+    seen[key(sx, sz)] = open[0];
     var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], guard = 0;
     while (open.length && guard++ < 2600) {
       var bi = 0, i;
@@ -7751,7 +7780,7 @@ three/build/three.module.js:
         var nx = cur.x + dirs[d][0], nz = cur.z + dirs[d][1], diag = d >= 4;
         if (!passable(nx, nz, allowObj)) continue;
         if (diag && (!passable(cur.x + dirs[d][0], cur.z, allowObj) || !passable(cur.x, cur.z + dirs[d][1], allowObj))) continue;
-        var g = cur.g + (diag ? 1.414 : 1), k = key2(nx, nz);
+        var g = cur.g + (diag ? 1.414 : 1), k = key(nx, nz);
         if (seen[k] && seen[k].g <= g) continue;
         var node = { x: nx, z: nz, g, f: g + Math.hypot(tx - nx, tz - nz), p: cur };
         seen[k] = node;
@@ -7771,9 +7800,9 @@ three/build/three.module.js:
   function findPathAny(sx, sz, targets, allowObj) {
     var goal = {};
     targets.forEach(function(t) {
-      goal[key2(t.gx, t.gz)] = true;
+      goal[key(t.gx, t.gz)] = true;
     });
-    if (goal[key2(sx, sz)]) return [];
+    if (goal[key(sx, sz)]) return [];
     function heur(x, z) {
       var m = 1e9;
       targets.forEach(function(t) {
@@ -7782,13 +7811,13 @@ three/build/three.module.js:
       return m;
     }
     var open = [{ x: sx, z: sz, g: 0, f: heur(sx, sz), p: null }], seen = {};
-    seen[key2(sx, sz)] = open[0];
+    seen[key(sx, sz)] = open[0];
     var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], guard = 0;
     while (open.length && guard++ < 2600) {
       var bi = 0, i;
       for (i = 1; i < open.length; i++) if (open[i].f < open[bi].f) bi = i;
       var cur = open.splice(bi, 1)[0];
-      if (goal[key2(cur.x, cur.z)]) {
+      if (goal[key(cur.x, cur.z)]) {
         var path = [], n = cur;
         while (n && !(n.x === sx && n.z === sz)) {
           path.unshift({ gx: n.x, gz: n.z });
@@ -7800,7 +7829,7 @@ three/build/three.module.js:
         var nx = cur.x + dirs[d][0], nz = cur.z + dirs[d][1], diag = d >= 4;
         if (!passable(nx, nz, allowObj)) continue;
         if (diag && (!passable(cur.x + dirs[d][0], cur.z, allowObj) || !passable(cur.x, cur.z + dirs[d][1], allowObj))) continue;
-        var g = cur.g + (diag ? 1.414 : 1), k = key2(nx, nz);
+        var g = cur.g + (diag ? 1.414 : 1), k = key(nx, nz);
         if (seen[k] && seen[k].g <= g) continue;
         var node = { x: nx, z: nz, g, f: g + heur(nx, nz), p: cur };
         seen[k] = node;
@@ -7813,7 +7842,7 @@ three/build/three.module.js:
     var out = {};
     colonists.forEach(function(o) {
       if (o !== except && o.destTile && o.state !== "sleep")
-        out[key2(o.destTile.gx, o.destTile.gz)] = true;
+        out[key(o.destTile.gx, o.destTile.gz)] = true;
     });
     return out;
   }
@@ -7822,7 +7851,7 @@ three/build/three.module.js:
     if (!adj.length) return null;
     var res = reservedTiles(c);
     var free = adj.filter(function(t) {
-      return !res[key2(t.gx, t.gz)];
+      return !res[key(t.gx, t.gz)];
     });
     return findPathAny(c.gx, c.gz, free.length ? free : adj);
   }
@@ -8125,7 +8154,7 @@ three/build/three.module.js:
         }
       }
       if (c.state === "move" && c.path.length) {
-        var nt = c.path[0], nb = blocked[key2(nt.gx, nt.gz)];
+        var nt = c.path[0], nb = blocked[key(nt.gx, nt.gz)];
         if (nb && nb !== c.allowObj && !(nt.gx === c.gx && nt.gz === c.gz)) {
           var rp = c.destTile ? findPathAny(c.gx, c.gz, [c.destTile], c.allowObj) : null;
           if (rp && rp.length) c.path = rp;
@@ -8423,9 +8452,9 @@ three/build/three.module.js:
       dir: worker ? Math.atan2(w.x - worker.x, w.z - worker.z) : 0
     });
     obj.blob = null;
-    if (blocked[key2(obj.gx, obj.gz)] === obj) delete blocked[key2(obj.gx, obj.gz)];
-    if (obj.type === "bed" && blocked[key2(obj.gx, obj.gz + 1)] === obj)
-      delete blocked[key2(obj.gx, obj.gz + 1)];
+    if (blocked[key(obj.gx, obj.gz)] === obj) delete blocked[key(obj.gx, obj.gz)];
+    if (obj.type === "bed" && blocked[key(obj.gx, obj.gz + 1)] === obj)
+      delete blocked[key(obj.gx, obj.gz + 1)];
     var fi = fires.indexOf(obj);
     if (fi >= 0) fires.splice(fi, 1);
     if (obj.type === "campfire") obj.fuelHours = 0;
@@ -8505,7 +8534,7 @@ three/build/three.module.js:
   var raycaster = new THREE.Raycaster();
   var groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   function pickAt(px, py) {
-    raycaster.setFromCamera(new THREE.Vector2(px / innerWidth * 2 - 1, -(py / innerHeight) * 2 + 1), camera);
+    raycaster.setFromCamera(new THREE.Vector2(px / view.w * 2 - 1, -(py / view.h) * 2 + 1), camera);
     var hits = raycaster.intersectObjects(pickMeshes, false);
     if (hits.length) {
       var ref = hits[0].object.userData.ref;
@@ -8515,7 +8544,7 @@ three/build/three.module.js:
     function consider(ref2, x, y, z) {
       v.set(x, y, z).project(camera);
       if (v.z > 1) return;
-      var sx = (v.x * 0.5 + 0.5) * innerWidth, sy = (-v.y * 0.5 + 0.5) * innerHeight;
+      var sx = (v.x * 0.5 + 0.5) * view.w, sy = (-v.y * 0.5 + 0.5) * view.h;
       var d = Math.hypot(sx - px, sy - py);
       if (d < bestD) {
         bestD = d;
@@ -8542,7 +8571,7 @@ three/build/three.module.js:
             kind: "terrain",
             gx: t.gx,
             gz: t.gz,
-            water: !!water[key2(t.gx, t.gz)],
+            water: !!water[key(t.gx, t.gz)],
             x: tw.x,
             z: tw.z
           };
@@ -8552,7 +8581,7 @@ three/build/three.module.js:
     return null;
   }
   function groundAt(px, py) {
-    raycaster.setFromCamera(new THREE.Vector2(px / innerWidth * 2 - 1, -(py / innerHeight) * 2 + 1), camera);
+    raycaster.setFromCamera(new THREE.Vector2(px / view.w * 2 - 1, -(py / view.h) * 2 + 1), camera);
     var v = new THREE.Vector3();
     return raycaster.ray.intersectPlane(groundPlane, v) ? v : null;
   }
@@ -8624,18 +8653,19 @@ three/build/three.module.js:
       el.setPointerCapture(e.pointerId);
     } catch (err) {
     }
+    var lp = toLogical(e.clientX, e.clientY);
     if (e.pointerType === "mouse" && (e.button === 1 || e.button === 2)) {
-      rotateDrag = { id: e.pointerId, x: e.clientX };
+      rotateDrag = { id: e.pointerId, x: lp.x };
       downInfo = null;
       panStart = null;
       state.follow = null;
       return;
     }
-    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    pointers[e.pointerId] = { x: lp.x, y: lp.y };
     var ids = Object.keys(pointers);
     if (ids.length === 1) {
-      downInfo = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
-      panStart = { x: e.clientX, y: e.clientY, tx: cam.target.x, tz: cam.target.z };
+      downInfo = { x: lp.x, y: lp.y, t: performance.now(), moved: false };
+      panStart = { x: lp.x, y: lp.y, tx: cam.target.x, tz: cam.target.z };
     } else if (ids.length === 2) {
       var a = pointers[ids[0]], b = pointers[ids[1]];
       pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
@@ -8647,16 +8677,17 @@ three/build/three.module.js:
     }
   });
   el.addEventListener("pointermove", function(e) {
+    var lp = toLogical(e.clientX, e.clientY);
     if (rotateDrag && e.pointerId === rotateDrag.id) {
-      var rdx = e.clientX - rotateDrag.x;
-      rotateDrag.x = e.clientX;
+      var rdx = lp.x - rotateDrag.x;
+      rotateDrag.x = lp.x;
       cam.yaw += rdx * 8e-3;
       cam.yawTarget = cam.yaw;
       applyCam();
       return;
     }
     if (!pointers[e.pointerId]) return;
-    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    pointers[e.pointerId] = { x: lp.x, y: lp.y };
     var ids = Object.keys(pointers);
     if (ids.length === 2) {
       var a = pointers[ids[0]], b = pointers[ids[1]];
@@ -8690,16 +8721,16 @@ three/build/three.module.js:
       return;
     }
     if (panStart && downInfo) {
-      var dx = e.clientX - panStart.x, dy = e.clientY - panStart.y;
+      var dx = lp.x - panStart.x, dy = lp.y - panStart.y;
       if (!downInfo.moved && Math.hypot(dx, dy) > 12) {
         downInfo.moved = true;
         state.follow = null;
-        panStart = { x: e.clientX, y: e.clientY, tx: cam.target.x, tz: cam.target.z };
+        panStart = { x: lp.x, y: lp.y, tx: cam.target.x, tz: cam.target.z };
         dx = 0;
         dy = 0;
       }
       if (downInfo.moved) {
-        var scale = 2 * cam.dist * Math.tan(camera.fov * Math.PI / 360) * camera.aspect / innerWidth;
+        var scale = 2 * cam.dist * Math.tan(camera.fov * Math.PI / 360) * camera.aspect / view.w;
         var r = camRight(), u = camUpGround(), k = dy * scale / Math.sin(cam.pitch);
         cam.target.x = panStart.tx - dx * scale * r.x + k * u.x;
         cam.target.z = panStart.tz - dx * scale * r.z + k * u.z;
@@ -8727,7 +8758,10 @@ three/build/three.module.js:
       pinchMid = null;
       downInfo = null;
     }
-    if (wasTap) handleTap(e.clientX, e.clientY);
+    if (wasTap) {
+      var lp = toLogical(e.clientX, e.clientY);
+      handleTap(lp.x, lp.y);
+    }
   }
   el.addEventListener("pointerup", endPointer);
   el.addEventListener("pointercancel", function(e) {
@@ -8741,12 +8775,14 @@ three/build/three.module.js:
   el.addEventListener("wheel", function(e) {
     e.preventDefault();
     state.follow = null;
-    zoomAt(e.clientX, e.clientY, e.deltaY > 0 ? 1.09 : 0.92);
+    var lp = toLogical(e.clientX, e.clientY);
+    zoomAt(lp.x, lp.y, e.deltaY > 0 ? 1.09 : 0.92);
   }, { passive: false });
   function onResize() {
-    camera.aspect = innerWidth / Math.max(1, innerHeight);
+    applyViewport();
+    camera.aspect = view.w / Math.max(1, view.h);
     camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
+    renderer.setSize(view.w, view.h);
     setPointScale();
     applyCam();
   }
@@ -8760,26 +8796,6 @@ three/build/three.module.js:
     screen.orientation.addEventListener("change", function() {
       setTimeout(onResize, 60);
     });
-  function tryLandscapeLock() {
-    try {
-      if (!window.matchMedia("(pointer:coarse)").matches && innerWidth >= 1024) return;
-      var el2 = document.documentElement;
-      var lock = function() {
-        try {
-          if (screen.orientation && screen.orientation.lock)
-            screen.orientation.lock("landscape").catch(function() {
-            });
-        } catch (e) {
-        }
-      };
-      if (el2.requestFullscreen) {
-        var p = el2.requestFullscreen();
-        if (p && p.then) p.then(lock).catch(lock);
-        else lock();
-      } else lock();
-    } catch (e) {
-    }
-  }
   var prevSpeed = 1;
   window.addEventListener("keydown", function(e) {
     if (!state.started) {
@@ -8837,7 +8853,6 @@ three/build/three.module.js:
     }
   });
   $("startBtn").addEventListener("click", function() {
-    tryLandscapeLock();
     audio();
     sfx("select");
     state.started = true;
@@ -9124,8 +9139,8 @@ three/build/three.module.js:
       return;
     }
     var k = lerp(0.85, 2.4, mixZoom), r = Math.sqrt(Math.LN2 / k);
-    var w = Math.min(innerWidth * 0.94, r * innerWidth);
-    var h = Math.min(innerHeight * 0.78, r * innerHeight);
+    var w = Math.min(view.w * 0.94, r * view.w);
+    var h = Math.min(view.h * 0.78, r * view.h);
     if (Math.abs(w - dbgFocusSize.w) > 2 || Math.abs(h - dbgFocusSize.h) > 2) {
       dbgFocusSize = { w, h };
       el2.style.width = w + "px";
@@ -9338,7 +9353,7 @@ three/build/three.module.js:
     gridTintMeshes = [];
     var walk = [], block = [], wat = [];
     for (var gx = 0; gx < W; gx++) for (var gz = 0; gz < H; gz++) {
-      var kk = key2(gx, gz);
+      var kk = key(gx, gz);
       if (water[kk]) wat.push({ gx, gz });
       else if (blocked[kk]) block.push({ gx, gz });
       else walk.push({ gx, gz });
@@ -9454,7 +9469,7 @@ three/build/three.module.js:
     dbgRebuildGridTint();
   }
   function dbgCellDesc(gx, gz) {
-    var kk = key2(gx, gz), b = blocked[kk];
+    var kk = key(gx, gz), b = blocked[kk];
     if (water[kk]) return "\u963B\u6321\xB7\u6C34\u9762";
     if (!b) return "\u53EF\u8D70";
     if (b === true) return "\u963B\u6321\xB7\u5730\u5F62";
@@ -9768,7 +9783,8 @@ three/build/three.module.js:
   ["pointermove", "pointerdown"].forEach(function(type) {
     renderer.domElement.addEventListener(type, function(e) {
       if (!DBG.grid) return;
-      var g = groundAt(e.clientX, e.clientY);
+      var lp = toLogical(e.clientX, e.clientY);
+      var g = groundAt(lp.x, lp.y);
       if (g) dbgHover = worldToTile(g.x, g.z);
     }, { passive: true });
   });
@@ -11059,6 +11075,24 @@ three/build/three.module.js:
       tapAt: function(px, py) {
         handleTap(px, py);
       },
+      viewport: function() {
+        return {
+          rotated: view.rotated,
+          vw: view.vw,
+          vh: view.vh,
+          w: view.w,
+          h: view.h,
+          aspect: camera.aspect,
+          canvasW: renderer.domElement.width,
+          canvasH: renderer.domElement.height
+        };
+      },
+      toLogical: function(px, py) {
+        return toLogical(px, py);
+      },
+      toPhysical: function(x, y) {
+        return toPhysical(x, y);
+      },
       groundAt: function(px, py) {
         var g = groundAt(px, py);
         return g ? { x: g.x, z: g.z, tile: worldToTile(g.x, g.z) } : null;
@@ -11083,7 +11117,7 @@ three/build/three.module.js:
         return placeBlueprint("wall", gx, gz);
       },
       buildWall: function(gx, gz) {
-        var b = blocked[key2(gx, gz)];
+        var b = blocked[key(gx, gz)];
         if (b && b.type === "wall") {
           if (!b.built) {
             finishBuild(b);
@@ -11094,7 +11128,7 @@ three/build/three.module.js:
           return true;
         }
         if (!placeBlueprint("wall", gx, gz)) return false;
-        b = blocked[key2(gx, gz)];
+        b = blocked[key(gx, gz)];
         finishBuild(b);
         world.jobs = world.jobs.filter(function(j) {
           return j.obj !== b;
@@ -11102,7 +11136,7 @@ three/build/three.module.js:
         return true;
       },
       cancelWallAt: function(gx, gz) {
-        var b = blocked[key2(gx, gz)];
+        var b = blocked[key(gx, gz)];
         if (b && b.type === "wall" && !b.built) {
           cancelBlueprint(b);
           return true;
@@ -11147,23 +11181,23 @@ three/build/three.module.js:
         };
       },
       objAt: function(gx, gz) {
-        var b = blocked[key2(gx, gz)];
+        var b = blocked[key(gx, gz)];
         return b && b.type ? b : null;
       },
       markAt: function(gx, gz) {
-        var b = blocked[key2(gx, gz)];
+        var b = blocked[key(gx, gz)];
         return b && b.type ? queueHarvest(b) : false;
       },
       clearAt: function(gx, gz) {
-        var b = blocked[key2(gx, gz)];
+        var b = blocked[key(gx, gz)];
         return b && b.type ? queueClear(b) : false;
       },
       demolishAt: function(gx, gz) {
-        var b = blocked[key2(gx, gz)];
+        var b = blocked[key(gx, gz)];
         return b && b.type ? queueDemolish(b) : false;
       },
       cancelDemolishAt: function(gx, gz) {
-        var b = blocked[key2(gx, gz)];
+        var b = blocked[key(gx, gz)];
         if (b && b.type && b.demolish) {
           cancelDemolish(b);
           return true;
@@ -11174,7 +11208,7 @@ three/build/three.module.js:
         return placeBlueprint(type, gx, gz);
       },
       finishAt: function(gx, gz) {
-        var b = blocked[key2(gx, gz)];
+        var b = blocked[key(gx, gz)];
         if (b && b.type && !b.built) {
           finishBuild(b);
           world.jobs = world.jobs.filter(function(j) {
@@ -11185,7 +11219,7 @@ three/build/three.module.js:
         return false;
       },
       cancelBlueprintAt: function(gx, gz) {
-        var b = blocked[key2(gx, gz)];
+        var b = blocked[key(gx, gz)];
         if (b && b.type && !b.built) {
           cancelBlueprint(b);
           return true;
@@ -11207,7 +11241,7 @@ three/build/three.module.js:
         });
       },
       setFuelDays: function(gx, gz, days) {
-        var b = blocked[key2(gx, gz)];
+        var b = blocked[key(gx, gz)];
         if (b && b.type === "campfire") {
           b.fuelHours = Math.max(0, Math.min(20, days)) * 24;
           b.warnedLow = false;
@@ -11217,7 +11251,7 @@ three/build/three.module.js:
         return null;
       },
       setFuelTarget: function(gx, gz, v) {
-        var b = blocked[key2(gx, gz)];
+        var b = blocked[key(gx, gz)];
         return b && b.type === "campfire" ? setFuelTarget(b, v) : null;
       },
       setWood: function(n) {
@@ -11237,7 +11271,7 @@ three/build/three.module.js:
       },
       selectAt: function(gx, gz) {
         setTool("select");
-        var b = blocked[key2(gx, gz)];
+        var b = blocked[key(gx, gz)];
         if (b && b.type) {
           select({ kind: "object", obj: b });
           return b.type;
@@ -11247,11 +11281,11 @@ three/build/three.module.js:
           kind: "terrain",
           gx,
           gz,
-          water: !!water[key2(gx, gz)],
+          water: !!water[key(gx, gz)],
           x: w.x,
           z: w.z
         });
-        return water[key2(gx, gz)] ? "pond" : "terrain";
+        return water[key(gx, gz)] ? "pond" : "terrain";
       },
       passableAt: function(gx, gz) {
         return passable(gx, gz);

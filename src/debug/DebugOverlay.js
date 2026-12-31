@@ -1,6 +1,7 @@
 import { audioMuted, audioState, audioStats, fireAudioLevel, fireAudioPos, lerp, mixZoom, voiceCaps, voiceGroups } from '../audio/AudioManager.js';
 import { NAMES, RESNAME } from '../content/definitions.js';
 import { SFX_DUR } from '../content/sfx.js';
+import { toLogical, view } from '../core/Viewport.js';
 import { H, W, blocked, colonists, fires, state, water, world } from '../core/World.js';
 import { groundAt } from '../input/InputController.js';
 import { cam } from '../rendering/CameraController.js';
@@ -210,8 +211,8 @@ export function dbgUpdateFocus(){
   var el=$('dbgFocus'),lab=$('dbgFocusLab');
   if(!DBG.sound){el.classList.remove('show');lab.classList.remove('show');return;}
   var k=lerp(0.85,2.4,mixZoom),r=Math.sqrt(Math.LN2/k);
-  var w=Math.min(innerWidth*0.94,r*innerWidth);
-  var h=Math.min(innerHeight*0.78,r*innerHeight);
+  var w=Math.min(view.w*0.94,r*view.w);
+  var h=Math.min(view.h*0.78,r*view.h);
   if(Math.abs(w-dbgFocusSize.w)>2||Math.abs(h-dbgFocusSize.h)>2){
     dbgFocusSize={w:w,h:h};
     el.style.width=w+'px';el.style.height=h+'px';
@@ -695,7 +696,8 @@ window.addEventListener('keydown',function(e){
 ['pointermove','pointerdown'].forEach(function(type){
   renderer.domElement.addEventListener(type,function(e){
     if(!DBG.grid)return;
-    var g=groundAt(e.clientX,e.clientY);
+    var lp=toLogical(e.clientX,e.clientY);
+    var g=groundAt(lp.x,lp.y);
     if(g)dbgHover=worldToTile(g.x,g.z);
   },{passive:true});
 });
