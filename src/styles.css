@@ -59,9 +59,14 @@
   #objective h3{font-size:12px;letter-spacing:.14em;color:var(--amber2);margin-bottom:2px}
   #objective .done{color:var(--dim);text-decoration:line-through}
   #objective .box{display:inline-block;width:13px;color:var(--green);font-weight:700}
-  #toolbar{position:fixed;left:8px;right:8px;z-index:20;
+  /* container spans full width for centering but must not intercept
+     taps: its transparent area covered the bottom-right camera
+     controls (same z-index, later in DOM) and swallowed their clicks.
+     Only the tray/tools plates themselves take pointer events. */
+  #toolbar{position:fixed;left:8px;right:8px;z-index:20;pointer-events:none;
     bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 8px);
     display:flex;flex-direction:column;gap:8px;align-items:center}
+  #toolbar>*{pointer-events:auto}
   #tray{display:none;gap:8px;padding:8px;flex-wrap:wrap;justify-content:center;max-width:100%}
   #tray.show{display:flex}
   .build-btn{min-width:86px;min-height:56px;padding:7px 10px;border-radius:9px;text-align:left;
@@ -352,7 +357,7 @@
   body.compact #info .act{margin-top:7px;gap:6px}
   body.compact #info .act button{min-height:40px;font-size:13px}
   body.compact .fuelctl{margin:6px 0 2px;padding:7px 8px}
-  body.compact #camCtl{padding:2px;gap:2px;
+  body.compact #camCtl{padding:2px;gap:2px;z-index:22;
     bottom:calc(max(var(--sa-b), var(--bottom-padding,0px)) + 5px)}
   body.compact #camCtl button{width:40px;height:40px;font-size:17px}
   body.compact #debugBtn{min-width:50px;min-height:40px;padding:4px 8px;
