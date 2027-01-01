@@ -115,38 +115,81 @@ export function handleTap(px,py){
 }
 export var el=renderer.domElement;
 el.addEventListener('contextmenu',function(e){e.preventDefault();});
-el.addEventListener('pointerdown',function(e){
-  try{el.setPointerCapture(e.pointerId);}catch(err){}
+/* Gesture arbitration (window level).
+   Two-finger twist/pinch must work with fingers anywhere, including
+   on HUD plates at the screen edges where most controls live: the
+   old canvas-only listeners never saw a finger that landed on HUD,
+   so edge twists degenerated into one-finger pan or nothing.
+   Rules: every pointer is registered here. A single finger on an
+   interactive element (button/input/panel) keeps native click (and
+   manual panel scroll); a single finger on canvas or a
+   non-interactive HUD plate pans/taps the world. The moment a
+   second finger lands, pending tap/pan/click are cancelled and
+   twist+pinch+two-finger pan take over, wherever the fingers are. */
+var suppressClickUntil=0;
+window.addEventListener('click',function(e){
+  if(performance.now()<suppressClickUntil){
+    e.preventDefault();e.stopPropagation();
+  }
+},true);
+function interactiveTarget(t){
+  return !!(t&&t.closest&&t.closest(
+    'button,input,select,textarea,a,label,#info,#debugPanel,#start,'+
+    '#nextGoal,#objective,#toolbar,#camCtl'));
+}
+function scrollTarget(t){
+  if(!t||!t.closest)return null;
+  var panel=t.closest('#info,#debugPanel');
+  if(panel)return{el:panel,axis:'y'};
+  var tray=t.closest('#tray');
+  if(tray)return{el:tray,axis:'x'};
+  return null;
+}
+function beginPinch(){
+  var ids=Object.keys(pointers);
+  var a=pointers[ids[0]],b=pointers[ids[1]];
+  pinchDist=Math.hypot(a.x-b.x,a.y-b.y);
+  pinchMid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+  pinchAngle=Math.atan2(b.y-a.y,b.x-a.x);
+  downInfo=null;panStart=null;state.follow=null;
+  suppressClickUntil=performance.now()+600;
+}
+window.addEventListener('pointerdown',function(e){
   var lp=toLogical(e.clientX,e.clientY);
   if(e.pointerType==='mouse'&&(e.button===1||e.button===2)){
+    if(e.target!==el)return;
     rotateDrag={id:e.pointerId,x:lp.x};
     downInfo=null;panStart=null;state.follow=null;
     return;
   }
-  pointers[e.pointerId]={x:lp.x,y:lp.y};
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  var ui=interactiveTarget(e.target);
+  pointers[e.pointerId]={x:lp.x,y:lp.y,ui:ui,moved:0,
+    scroll:ui?scrollTarget(e.target):null};
   var ids=Object.keys(pointers);
-  if(ids.length===1){
+  if(ids.length===2){beginPinch();return;}
+  if(ids.length>2)return;
+  if(!ui&&state.started){
     downInfo={x:lp.x,y:lp.y,t:performance.now(),moved:false};
     panStart={x:lp.x,y:lp.y,tx:cam.target.x,tz:cam.target.z};
-  }else if(ids.length===2){
-    var a=pointers[ids[0]],b=pointers[ids[1]];
-    pinchDist=Math.hypot(a.x-b.x,a.y-b.y);
-    pinchMid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-    pinchAngle=Math.atan2(b.y-a.y,b.x-a.x);
-    downInfo=null;panStart=null;state.follow=null;
-  }
+  }else{downInfo=null;panStart=null;}
 });
-el.addEventListener('pointermove',function(e){
+window.addEventListener('pointermove',function(e){
   var lp=toLogical(e.clientX,e.clientY);
   if(rotateDrag&&e.pointerId===rotateDrag.id){
     var rdx=lp.x-rotateDrag.x;rotateDrag.x=lp.x;
     cam.yaw+=rdx*0.008;cam.yawTarget=cam.yaw;applyCam();
     return;
   }
-  if(!pointers[e.pointerId])return;
-  pointers[e.pointerId]={x:lp.x,y:lp.y};
+  var rec=pointers[e.pointerId];
+  if(!rec)return;
+  var mdx=lp.x-rec.x,mdy=lp.y-rec.y;
+  rec.moved+=Math.hypot(mdx,mdy);
+  pointers[e.pointerId]={x:lp.x,y:lp.y,ui:rec.ui,moved:rec.moved,
+    scroll:rec.scroll};
   var ids=Object.keys(pointers);
-  if(ids.length===2){
+  if(ids.length>=2){
+    e.preventDefault();
     var a=pointers[ids[0]],b=pointers[ids[1]];
     var d=Math.hypot(a.x-b.x,a.y-b.y);
     var mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
@@ -158,7 +201,9 @@ el.addEventListener('pointermove',function(e){
        fingers through twist + pinch + two-finger pan combined */
     var gOld=pinchMid?groundAt(pinchMid.x,pinchMid.y):null;
     if(d>40&&Math.abs(dAng)>0.002){
-      cam.yaw+=dAng;cam.yawTarget=cam.yaw;
+      /* 1.3x gain: fingers at opposite screen edges have a large
+         separation, so the same hand motion yields a smaller angle */
+      cam.yaw+=dAng*1.3;cam.yawTarget=cam.yaw;
     }
     if(pinchDist>0&&d>0){
       var factor=1+(pinchDist/d-1)*0.75;
@@ -173,6 +218,15 @@ el.addEventListener('pointermove',function(e){
       }
     }
     pinchDist=d;pinchMid=mid;pinchAngle=ang;return;
+  }
+  if(rec.ui){
+    /* manual panel scroll (touch-action:none everywhere so the
+       browser never steals the second finger for native pan) */
+    if(rec.scroll&&rec.moved>6){
+      if(rec.scroll.axis==='y')rec.scroll.el.scrollTop-=mdy;
+      else rec.scroll.el.scrollLeft-=mdx;
+    }
+    return;
   }
   if(panStart&&downInfo){
     var dx=lp.x-panStart.x,dy=lp.y-panStart.y;
@@ -189,24 +243,35 @@ el.addEventListener('pointermove',function(e){
       applyCam();
     }
   }
-});
+},{passive:false});
 export function endPointer(e){
   if(rotateDrag&&e.pointerId===rotateDrag.id){rotateDrag=null;return;}
+  var rec=pointers[e.pointerId];
+  if(!rec)return;
+  var wasGesture=Object.keys(pointers).length>=2;
   /* 900ms: slow phones / busy frames can delay pointerup delivery;
      drag is already excluded by the moved flag */
-  var wasTap=downInfo&&!downInfo.moved&&performance.now()-downInfo.t<900;
+  var wasTap=!rec.ui&&downInfo&&!downInfo.moved&&
+    performance.now()-downInfo.t<900;
+  if(wasGesture||(rec.ui&&rec.moved>14))
+    suppressClickUntil=performance.now()+350;
   delete pointers[e.pointerId];
   var ids=Object.keys(pointers);
   if(ids.length===1){
     var p=pointers[ids[0]];
-    downInfo={x:p.x,y:p.y,t:0,moved:true};
-    panStart={x:p.x,y:p.y,tx:cam.target.x,tz:cam.target.z};
+    if(p.ui){downInfo=null;panStart=null;}
+    else{
+      downInfo={x:p.x,y:p.y,t:0,moved:true};
+      panStart={x:p.x,y:p.y,tx:cam.target.x,tz:cam.target.z};
+    }
     pinchDist=0;pinchMid=null;
   }else if(ids.length===0){panStart=null;pinchDist=0;pinchMid=null;downInfo=null;}
   if(wasTap){var lp=toLogical(e.clientX,e.clientY);handleTap(lp.x,lp.y);}
 }
-el.addEventListener('pointerup',endPointer);
-el.addEventListener('pointercancel',function(e){
+window.addEventListener('pointerup',endPointer);
+window.addEventListener('pointercancel',function(e){
+  if(Object.keys(pointers).length>=2)
+    suppressClickUntil=performance.now()+350;
   delete pointers[e.pointerId];downInfo=null;panStart=null;
   pinchDist=0;pinchMid=null;rotateDrag=null;
 });

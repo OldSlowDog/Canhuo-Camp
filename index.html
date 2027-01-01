@@ -130,7 +130,7 @@
   .fuelrow b{min-width:56px;text-align:center;font-size:16px;color:var(--amber2);
     font-variant-numeric:tabular-nums}
   .fuelctl input[type=range]{width:100%;margin:6px 0 2px;accent-color:var(--amber);
-    touch-action:auto;height:28px}
+    touch-action:none;height:28px}
   .fuelctl .fstatus{font-size:12px;color:var(--dim);line-height:1.55}
   .fuelctl .fstatus b{color:var(--amber2)}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -157,7 +157,7 @@
   #debugBtn.any .dbg-count{display:inline-block}
   #debugPanel{position:fixed;right:8px;top:calc(var(--sa-t) + 206px);z-index:42;
     width:min(302px,calc(var(--lw) - 16px));max-height:calc(var(--lh) - 286px);overflow-y:auto;
-    padding:10px 12px 12px;display:none;background:var(--plate2);touch-action:pan-y;
+    padding:10px 12px 12px;display:none;background:var(--plate2);touch-action:none;
     -webkit-overflow-scrolling:touch}
   #debugPanel.show{display:block}
   #debugPanel .dbg-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -269,7 +269,7 @@
   body.landscape .tool{min-width:96px;height:46px;font-size:14px}
   body.landscape .tool small{font-size:10px}
   body.landscape #tray{flex-wrap:nowrap;overflow-x:auto;max-width:min(640px,calc(var(--lw)*0.72));
-      padding:6px;gap:6px;touch-action:pan-x}
+      padding:6px;gap:6px;touch-action:none}
   body.landscape .build-btn{min-width:82px;min-height:50px;padding:5px 9px;flex:none}
   body.landscape .build-btn b{font-size:14px}
   body.landscape .build-legend{flex:0 0 auto;flex-direction:column;gap:2px;
@@ -277,7 +277,7 @@
   body.landscape #info{left:auto;right:calc(var(--sa-r) + 8px);
       top:calc(var(--sa-t) + 54px);bottom:auto;
       width:min(296px,calc(var(--lw)*0.38));max-height:calc(var(--lh) - 132px);
-      overflow-y:auto;padding:10px 12px;touch-action:pan-y;z-index:23}
+      overflow-y:auto;padding:10px 12px;touch-action:none;z-index:23}
   body.landscape #info h2{font-size:15.5px}
   body.landscape #info .desc{font-size:12px;margin:3px 0 6px}
   body.landscape #info .act button{min-height:40px}
@@ -8734,35 +8734,71 @@ three/build/three.module.js:
   el.addEventListener("contextmenu", function(e) {
     e.preventDefault();
   });
-  el.addEventListener("pointerdown", function(e) {
-    try {
-      el.setPointerCapture(e.pointerId);
-    } catch (err) {
+  var suppressClickUntil = 0;
+  window.addEventListener("click", function(e) {
+    if (performance.now() < suppressClickUntil) {
+      e.preventDefault();
+      e.stopPropagation();
     }
+  }, true);
+  function interactiveTarget(t) {
+    return !!(t && t.closest && t.closest(
+      "button,input,select,textarea,a,label,#info,#debugPanel,#start,#nextGoal,#objective,#toolbar,#camCtl"
+    ));
+  }
+  function scrollTarget(t) {
+    if (!t || !t.closest) return null;
+    var panel = t.closest("#info,#debugPanel");
+    if (panel) return { el: panel, axis: "y" };
+    var tray = t.closest("#tray");
+    if (tray) return { el: tray, axis: "x" };
+    return null;
+  }
+  function beginPinch() {
+    var ids = Object.keys(pointers);
+    var a = pointers[ids[0]], b = pointers[ids[1]];
+    pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+    pinchMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    pinchAngle = Math.atan2(b.y - a.y, b.x - a.x);
+    downInfo = null;
+    panStart = null;
+    state.follow = null;
+    suppressClickUntil = performance.now() + 600;
+  }
+  window.addEventListener("pointerdown", function(e) {
     var lp = toLogical(e.clientX, e.clientY);
     if (e.pointerType === "mouse" && (e.button === 1 || e.button === 2)) {
+      if (e.target !== el) return;
       rotateDrag = { id: e.pointerId, x: lp.x };
       downInfo = null;
       panStart = null;
       state.follow = null;
       return;
     }
-    pointers[e.pointerId] = { x: lp.x, y: lp.y };
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    var ui = interactiveTarget(e.target);
+    pointers[e.pointerId] = {
+      x: lp.x,
+      y: lp.y,
+      ui,
+      moved: 0,
+      scroll: ui ? scrollTarget(e.target) : null
+    };
     var ids = Object.keys(pointers);
-    if (ids.length === 1) {
+    if (ids.length === 2) {
+      beginPinch();
+      return;
+    }
+    if (ids.length > 2) return;
+    if (!ui && state.started) {
       downInfo = { x: lp.x, y: lp.y, t: performance.now(), moved: false };
       panStart = { x: lp.x, y: lp.y, tx: cam.target.x, tz: cam.target.z };
-    } else if (ids.length === 2) {
-      var a = pointers[ids[0]], b = pointers[ids[1]];
-      pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
-      pinchMid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      pinchAngle = Math.atan2(b.y - a.y, b.x - a.x);
+    } else {
       downInfo = null;
       panStart = null;
-      state.follow = null;
     }
   });
-  el.addEventListener("pointermove", function(e) {
+  window.addEventListener("pointermove", function(e) {
     var lp = toLogical(e.clientX, e.clientY);
     if (rotateDrag && e.pointerId === rotateDrag.id) {
       var rdx = lp.x - rotateDrag.x;
@@ -8772,10 +8808,20 @@ three/build/three.module.js:
       applyCam();
       return;
     }
-    if (!pointers[e.pointerId]) return;
-    pointers[e.pointerId] = { x: lp.x, y: lp.y };
+    var rec = pointers[e.pointerId];
+    if (!rec) return;
+    var mdx = lp.x - rec.x, mdy = lp.y - rec.y;
+    rec.moved += Math.hypot(mdx, mdy);
+    pointers[e.pointerId] = {
+      x: lp.x,
+      y: lp.y,
+      ui: rec.ui,
+      moved: rec.moved,
+      scroll: rec.scroll
+    };
     var ids = Object.keys(pointers);
-    if (ids.length === 2) {
+    if (ids.length >= 2) {
+      e.preventDefault();
       var a = pointers[ids[0]], b = pointers[ids[1]];
       var d = Math.hypot(a.x - b.x, a.y - b.y);
       var mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -8785,7 +8831,7 @@ three/build/three.module.js:
       while (dAng < -Math.PI) dAng += Math.PI * 2;
       var gOld = pinchMid ? groundAt(pinchMid.x, pinchMid.y) : null;
       if (d > 40 && Math.abs(dAng) > 2e-3) {
-        cam.yaw += dAng;
+        cam.yaw += dAng * 1.3;
         cam.yawTarget = cam.yaw;
       }
       if (pinchDist > 0 && d > 0) {
@@ -8806,6 +8852,13 @@ three/build/three.module.js:
       pinchAngle = ang;
       return;
     }
+    if (rec.ui) {
+      if (rec.scroll && rec.moved > 6) {
+        if (rec.scroll.axis === "y") rec.scroll.el.scrollTop -= mdy;
+        else rec.scroll.el.scrollLeft -= mdx;
+      }
+      return;
+    }
     if (panStart && downInfo) {
       var dx = lp.x - panStart.x, dy = lp.y - panStart.y;
       if (!downInfo.moved && Math.hypot(dx, dy) > 12) {
@@ -8823,19 +8876,29 @@ three/build/three.module.js:
         applyCam();
       }
     }
-  });
+  }, { passive: false });
   function endPointer(e) {
     if (rotateDrag && e.pointerId === rotateDrag.id) {
       rotateDrag = null;
       return;
     }
-    var wasTap = downInfo && !downInfo.moved && performance.now() - downInfo.t < 900;
+    var rec = pointers[e.pointerId];
+    if (!rec) return;
+    var wasGesture = Object.keys(pointers).length >= 2;
+    var wasTap = !rec.ui && downInfo && !downInfo.moved && performance.now() - downInfo.t < 900;
+    if (wasGesture || rec.ui && rec.moved > 14)
+      suppressClickUntil = performance.now() + 350;
     delete pointers[e.pointerId];
     var ids = Object.keys(pointers);
     if (ids.length === 1) {
       var p = pointers[ids[0]];
-      downInfo = { x: p.x, y: p.y, t: 0, moved: true };
-      panStart = { x: p.x, y: p.y, tx: cam.target.x, tz: cam.target.z };
+      if (p.ui) {
+        downInfo = null;
+        panStart = null;
+      } else {
+        downInfo = { x: p.x, y: p.y, t: 0, moved: true };
+        panStart = { x: p.x, y: p.y, tx: cam.target.x, tz: cam.target.z };
+      }
       pinchDist = 0;
       pinchMid = null;
     } else if (ids.length === 0) {
@@ -8849,8 +8912,10 @@ three/build/three.module.js:
       handleTap(lp.x, lp.y);
     }
   }
-  el.addEventListener("pointerup", endPointer);
-  el.addEventListener("pointercancel", function(e) {
+  window.addEventListener("pointerup", endPointer);
+  window.addEventListener("pointercancel", function(e) {
+    if (Object.keys(pointers).length >= 2)
+      suppressClickUntil = performance.now() + 350;
     delete pointers[e.pointerId];
     downInfo = null;
     panStart = null;
